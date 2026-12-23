@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогодняя лаборатория физики — 7 класс, I полугодие</title>
+<style>
+/* ============ ПАЛИТРА И БАЗА ============ */
+:root{
+  --bg0:#070b1e; --bg1:#0d1330; --panel:#141b3f; --panel2:#1b2452;
+  --line:rgba(125,216,255,.16);
+  --ice:#7dd8ff; --mint:#3ef2b0; --gold:#ffc857; --red:#ff5a7a;
+  --violet:#9d8bff; --berry:#ff5ad1; --orange:#ff9f45; --blue:#5ab8ff;
+  --snow:#eef4ff; --mut:#9fb0d8;
+  --ok:#3ef2a3; --warn:#ffc857; --bad:#ff5a7a; --info:#7dd8ff;
+  --disp:'Arial Black','Segoe UI',system-ui,sans-serif;
+  --body:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:Consolas,'Courier New',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body); background:var(--bg0); color:var(--snow);
+  overflow-x:hidden; line-height:1.55; min-height:100vh;
+}
+::selection{background:rgba(255,200,87,.4);color:#fff}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+::-webkit-scrollbar{width:12px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg0)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--ice),var(--violet));border-radius:8px;border:3px solid var(--bg0)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold),var(--orange))}
+*{scrollbar-width:thin;scrollbar-color:#7dd8ff #070b1e}
+
+/* фоновые слои */
+.aurora{position:fixed;inset:-10%;z-index:0;pointer-events:none;filter:blur(90px);opacity:.55}
+.aurora span{position:absolute;border-radius:50%;mix-blend-mode:screen}
+.aurora .a1{width:55vw;height:55vw;left:-12vw;top:-18vw;background:radial-gradient(circle,#123a6b,transparent 65%);animation:drift1 26s ease-in-out infinite alternate}
+.aurora .a2{width:46vw;height:46vw;right:-10vw;top:6vh;background:radial-gradient(circle,#0f4d40,transparent 65%);animation:drift2 31s ease-in-out infinite alternate}
+.aurora .a3{width:44vw;height:44vw;left:22vw;bottom:-20vw;background:radial-gradient(circle,#3a1c5e,transparent 65%);animation:drift3 37s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-8vw,10vh) scale(.9)}}
+@keyframes drift3{to{transform:translate(6vw,-8vh) scale(1.2)}}
+#bgSnow{position:fixed;inset:0;z-index:1;pointer-events:none}
+body::after{content:'';position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");}
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none}
+main,footer{position:relative;z-index:3}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.hidden{display:none!important}
+
+/* ============ НАВИГАЦИЯ ============ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(9,13,34,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--snow);font-family:var(--disp);font-weight:900;font-size:1.02rem;letter-spacing:.02em;white-space:nowrap}
+.logo svg{width:30px;height:30px;filter:drop-shadow(0 0 6px rgba(125,216,255,.7))}
+.logo em{font-style:normal;background:linear-gradient(90deg,var(--ice),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
+.links{display:flex;gap:4px;margin-left:6px}
+.links a{color:var(--mut);text-decoration:none;font-weight:600;font-size:.92rem;padding:8px 12px;border-radius:10px;transition:.2s;white-space:nowrap}
+.links a:hover{color:var(--snow);background:rgba(125,216,255,.09)}
+.links a.act{color:var(--gold);background:rgba(255,200,87,.1)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+#navBulbs{display:flex;gap:6px;align-items:center;padding:0 6px}
+#navBulbs .bulb{width:11px;height:11px;border-radius:50%;background:#2a3263;border:1px solid var(--line);transition:.4s}
+#navBulbs .bulb.on{background:var(--c);border-color:var(--c);box-shadow:0 0 10px var(--c)}
+.chip-count{display:flex;align-items:center;gap:6px;background:rgba(125,216,255,.1);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-family:var(--mono);font-weight:700;color:var(--ice);font-size:.92rem;white-space:nowrap}
+.chip-count.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.25)}}
+#soundBtn{background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.35);color:var(--gold);border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer;font-size:.88rem;font-family:var(--body);transition:.2s;white-space:nowrap}
+#soundBtn:hover{background:rgba(255,200,87,.2)}
+#burger{display:none;background:none;border:1px solid var(--line);border-radius:10px;color:var(--ice);font-size:1.2rem;padding:5px 11px;cursor:pointer}
+#scrollFill{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--ice),var(--mint),var(--gold),var(--red));box-shadow:0 0 8px rgba(125,216,255,.8)}
+
+/* ============ КНОПКИ / КОНТРОЛЫ ============ */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:14px;font-weight:700;border:1px solid transparent;cursor:pointer;transition:.2s;font-size:1rem;font-family:var(--body);text-decoration:none;color:var(--snow)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#ff5a7a,#e0295a);color:#fff;box-shadow:0 8px 24px rgba(255,60,100,.35)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(255,60,100,.5)}
+.btn.ghost{background:rgba(125,216,255,.08);border-color:var(--line);color:var(--ice)}
+.btn.ghost:hover{background:rgba(125,216,255,.16);transform:translateY(-2px)}
+.btn.gold{background:linear-gradient(135deg,#ffc857,#ff9f45);color:#3a2405;box-shadow:0 8px 22px rgba(255,180,70,.3)}
+.btn.gold:hover{transform:translateY(-2px)}
+.btn.small{padding:8px 14px;font-size:.9rem;border-radius:10px}
+.controls{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-end;margin-top:14px}
+.ctrl{display:flex;flex-direction:column;gap:7px;flex:1 1 170px;min-width:150px}
+.ctrl-l{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctrl-l label,.ctrl-l .lab{font-size:.84rem;color:var(--mut);font-weight:600}
+.ctrl-l output{font-family:var(--mono);font-weight:700;color:var(--acc,var(--gold));font-size:.95rem;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:4px;background:linear-gradient(90deg,rgba(125,216,255,.35),rgba(157,139,255,.35))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;margin-top:-6px;background:radial-gradient(circle at 35% 30%,#ffe9b0,var(--gold));border:2px solid #0d1330;box-shadow:0 0 10px rgba(255,200,87,.7);transition:.15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);box-shadow:0 0 16px rgba(255,200,87,1)}
+input[type=range]::-moz-range-track{height:6px;border-radius:4px;background:linear-gradient(90deg,rgba(125,216,255,.35),rgba(157,139,255,.35))}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b0,var(--gold));border:2px solid #0d1330;box-shadow:0 0 10px rgba(255,200,87,.7)}
+select{appearance:none;-webkit-appearance:none;background:rgba(9,14,36,.8) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237dd8ff' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--line);color:var(--snow);border-radius:10px;padding:9px 34px 9px 12px;font-family:var(--body);font-size:.92rem;font-weight:600;cursor:pointer;width:100%}
+select:hover{border-color:rgba(125,216,255,.45)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(10,15,38,.6);color:var(--mut);font-weight:600;cursor:pointer;font-size:.86rem;font-family:var(--body);transition:.2s}
+.seg button:hover{color:var(--snow);border-color:rgba(125,216,255,.4)}
+.seg button.on{background:var(--accSoft,rgba(125,216,255,.14));color:var(--snow);border-color:var(--acc,var(--ice));box-shadow:0 0 14px var(--accSoft,rgba(125,216,255,.2))}
+.switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;padding-bottom:3px}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.sw-track{width:40px;height:22px;border-radius:999px;background:#232b58;border:1px solid var(--line);position:relative;transition:.25s;flex:none}
+.sw-knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--mut);transition:.25s}
+.switch input:checked+.sw-track{background:var(--accSoft,rgba(62,242,176,.2));border-color:var(--acc,var(--mint))}
+.switch input:checked+.sw-track .sw-knob{transform:translateX(18px);background:var(--acc,var(--mint));box-shadow:0 0 8px var(--acc,var(--mint))}
+.sw-lbl{font-size:.86rem;color:var(--mut);font-weight:600}
+.ctrl-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ============ КАРТОЧКИ / СТАНЦИИ ============ */
+.card{background:linear-gradient(160deg,rgba(27,36,82,.92),rgba(15,21,52,.94));border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px rgba(3,6,20,.45),inset 0 1px 0 rgba(255,255,255,.05);padding:22px}
+section{scroll-margin-top:90px}
+.sec-head{margin:80px 0 30px}
+.sec-head .kicker{font-size:.8rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--ice)}
+.sec-head h2{font-family:var(--disp);font-size:clamp(1.7rem,3.2vw,2.5rem);letter-spacing:-.01em;margin:6px 0 8px}
+.sec-head p{color:var(--mut);max-width:720px}
+.station{margin:54px 0;padding:26px;border-radius:26px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(20,27,63,.6),rgba(12,18,46,.5));position:relative;overflow:hidden;scroll-margin-top:90px}
+.station::before{content:'';position:absolute;top:-140px;left:50%;transform:translateX(-50%);width:640px;height:320px;background:radial-gradient(ellipse,var(--accSoft),transparent 70%);pointer-events:none}
+.st-head{display:flex;align-items:center;gap:18px;margin-bottom:20px;position:relative;flex-wrap:wrap}
+.st-num{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.5),transparent 45%),var(--acc);display:grid;place-items:center;font-family:var(--disp);font-weight:900;font-size:1.35rem;color:#081020;position:relative;box-shadow:0 0 22px var(--accSoft);flex:none}
+.st-num::before{content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:14px;height:9px;background:var(--gold);border-radius:3px}
+.st-num::after{content:'';position:absolute;top:-24px;left:50%;width:2px;height:16px;background:linear-gradient(180deg,transparent,var(--gold))}
+.st-head h3{font-family:var(--disp);font-size:clamp(1.2rem,2.2vw,1.65rem);letter-spacing:-.01em}
+.st-topic{font-size:.82rem;color:var(--acc);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.st-done{display:none;margin-left:auto;background:rgba(62,242,163,.12);border:1px solid rgba(62,242,163,.4);color:var(--ok);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.85rem}
+.station.done .st-done{display:inline-flex;gap:6px;align-items:center}
+.st-grid{display:grid;gap:18px;grid-template-columns:minmax(250px,330px) minmax(0,1fr);grid-template-areas:"theory lab" "check check";position:relative}
+.station.flip .st-grid{grid-template-columns:minmax(0,1fr) minmax(250px,330px);grid-template-areas:"lab theory" "check check"}
+.theory{grid-area:theory;position:sticky;top:92px;align-self:start}
+.theory h4,.lab h4{font-size:.95rem;color:var(--acc);margin-bottom:10px;letter-spacing:.04em}
+.theory p{font-size:.92rem;color:#cdd9f2;margin-bottom:10px}
+.theory b{color:var(--snow)}
+.formula{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:1.45rem;color:var(--snow);background:var(--accSoft);border:1px dashed var(--acc);border-radius:14px;padding:12px 16px;margin:12px 0;text-align:center;letter-spacing:.02em}
+.formula small{display:block;font-size:.78rem;font-family:var(--body);font-style:normal;color:var(--mut);margin-top:4px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tchip{font-size:.78rem;font-family:var(--mono);background:rgba(9,14,36,.7);border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:var(--ice)}
+.lab{grid-area:lab;min-width:0}
+.lab-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lab-note{font-size:.76rem;font-family:var(--mono);color:var(--mut);background:rgba(9,14,36,.7);border:1px solid var(--line);padding:4px 10px;border-radius:8px}
+.canvas-wrap{position:relative;height:340px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0a0f2a}
+.canvas-wrap canvas{width:100%;height:100%;display:block}
+.readouts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stat{background:rgba(7,11,30,.6);border:1px solid var(--line);border-radius:12px;padding:7px 13px;font-family:var(--mono);font-size:.95rem;min-width:110px}
+.stat .lbl{color:var(--mut);font-size:.7rem;display:block;font-family:var(--body);font-weight:600;letter-spacing:.03em}
+.stat b{color:var(--acc,var(--gold));font-weight:700}
+.stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)}
+.check{grid-area:check;border:1px solid var(--acc);background:linear-gradient(160deg,var(--accSoft),rgba(12,18,46,.6))}
+.check-q{font-weight:700;font-size:1.02rem;margin-bottom:12px}
+.check-q .qq{color:var(--acc);margin-right:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.opts button{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(9,14,36,.65);color:var(--snow);font-family:var(--body);font-size:.92rem;font-weight:600;cursor:pointer;text-align:left;transition:.2s}
+.opts button:hover{border-color:var(--acc);transform:translateY(-2px)}
+.opts button.good{border-color:var(--ok);background:rgba(62,242,163,.14);box-shadow:0 0 16px rgba(62,242,163,.25)}
+.opts button.bad{border-color:var(--bad);background:rgba(255,90,122,.14);animation:shake .4s}
+.check.passed .opts{opacity:.6;pointer-events:none}
+.num{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.num input{background:rgba(9,14,36,.8);border:1px solid var(--line);border-radius:10px;color:var(--snow);font-family:var(--mono);font-size:1.05rem;padding:10px 14px;width:170px}
+.num input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 12px var(--accSoft)}
+.hint{display:none;color:var(--warn);font-size:.88rem;margin-top:10px}
+.check.hinted .hint{display:block}
+.earned{display:none;align-items:center;gap:10px;margin-top:12px;color:var(--ok);font-weight:800;font-size:1.02rem}
+.earned .fl{font-size:1.7rem;animation:spinIn .8s;filter:drop-shadow(0 0 8px rgba(125,216,255,.9))}
+.check.passed .earned{display:flex}
+.check.passed .num{opacity:.6}
+@keyframes spinIn{from{transform:rotate(-180deg) scale(0)}to{transform:rotate(0) scale(1)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.shake{animation:shake .45s}
+
+/* ============ ГЕРОЙ ============ */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;padding:128px 0 26px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(125,216,255,.4);background:rgba(125,216,255,.08);color:var(--ice);border-radius:999px;padding:7px 16px;font-size:.85rem;font-weight:700;letter-spacing:.06em}
+.hero h1{font-family:var(--disp);font-size:clamp(2.1rem,4.6vw,3.7rem);line-height:1.06;letter-spacing:-.02em;margin:18px 0 14px;text-transform:uppercase}
+.hero h1 .grad{background:linear-gradient(92deg,#7dd8ff,#3ef2b0 38%,#ffc857 72%,#ff5a7a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#c4d2ee;font-size:1.05rem;max-width:560px}
+.count-card{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(255,200,87,.1),rgba(255,90,122,.08));border:1px solid rgba(255,200,87,.3);border-radius:18px;padding:14px 20px;margin:22px 0;width:fit-content;flex-wrap:wrap}
+.count-card .cd-lbl{font-size:.8rem;color:var(--gold);font-weight:700;letter-spacing:.05em;max-width:90px;line-height:1.3}
+.cd-cell{text-align:center}
+.cd-cell b{font-family:var(--mono);font-size:1.9rem;color:var(--gold);display:block;line-height:1;text-shadow:0 0 14px rgba(255,200,87,.5)}
+.cd-cell span{font-size:.68rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+.cd-sep{font-family:var(--mono);font-size:1.6rem;color:rgba(255,200,87,.5);padding-bottom:14px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.topics{display:flex;flex-wrap:wrap;gap:7px}
+.topic{font-size:.8rem;background:rgba(157,139,255,.1);border:1px solid rgba(157,139,255,.35);color:#cfc4ff;border-radius:999px;padding:5px 13px;font-weight:600}
+.globe-panel{text-align:center;padding:20px 16px 16px}
+.globe-panel svg{width:min(330px,100%);height:auto}
+.tree-label{margin-top:8px;font-weight:700;color:var(--snow)}
+.tree-label b{color:var(--gold);font-family:var(--mono)}
+.tree-sub{font-size:.82rem;color:var(--mut);margin-top:2px}
+.howto{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.howto span{font-size:.76rem;color:var(--ice);background:rgba(125,216,255,.07);border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+#treeSvg .orn{transition:.5s}
+#treeSvg .orn.lit{filter:url(#glowF)}
+#treeStar{opacity:.25;transition:.6s}
+#treeStar.lit{opacity:1;filter:url(#glowF);animation:starPulse 2s ease-in-out infinite}
+@keyframes starPulse{50%{transform:scale(1.15)}}
+#treeStar{transform-box:fill-box;transform-origin:center}
+.tw{animation:tw 2.2s ease-in-out infinite}
+.tw:nth-child(2n){animation-delay:.7s}.tw:nth-child(3n){animation-delay:1.3s}
+@keyframes tw{50%{opacity:.25}}
+.gsnow{animation:gsnow linear infinite}
+@keyframes gsnow{from{transform:translateY(-15px)}to{transform:translateY(240px)}}
+
+/* маршрут-гирлянда */
+.route{margin:26px 0 10px;padding:20px 18px 12px}
+.route h3{font-size:.95rem;color:var(--gold);letter-spacing:.06em;margin-bottom:4px}
+.route-line{display:flex;gap:4px;position:relative;overflow-x:auto;padding:20px 6px 8px}
+.route-line::before{content:'';position:absolute;top:29px;left:30px;right:30px;height:2px;background:linear-gradient(90deg,var(--ice),var(--violet),var(--gold),var(--red));opacity:.35;border-radius:2px}
+.route-bulb{min-width:88px;flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:9px;position:relative;padding:0;font-family:var(--body)}
+.rb-dot{width:36px;height:36px;border-radius:50%;background:#1b2452;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--mut);transition:.35s;position:relative;font-size:.95rem}
+.rb-dot::before{content:'';position:absolute;top:-13px;left:50%;width:2px;height:11px;background:rgba(159,176,216,.4)}
+.route-bulb:hover .rb-dot{transform:translateY(-3px);border-color:var(--c)}
+.route-bulb.on .rb-dot{background:var(--c);border-color:var(--c);color:#081020;box-shadow:0 0 20px var(--c)}
+.rb-label{font-size:.76rem;color:var(--mut);font-weight:600;transition:.3s}
+.route-bulb.on .rb-label{color:var(--snow)}
+
+/* ============ ВИКТОРИНА ============ */
+#quizBox{max-width:860px;margin:0 auto}
+.qz-rules{color:#c4d2ee;margin-bottom:16px}
+.qz-best{display:inline-flex;gap:8px;align-items:center;background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.35);color:var(--gold);border-radius:999px;padding:7px 16px;font-weight:700;margin-bottom:18px;font-family:var(--mono)}
+.qz-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+#qzStep{font-family:var(--mono);color:var(--ice);font-weight:700}
+.qz-dots{display:flex;gap:6px}
+.qz-dots span{width:11px;height:11px;border-radius:50%;background:#2a3263;border:1px solid var(--line);transition:.3s}
+.qz-dots span.cur{border-color:var(--gold);box-shadow:0 0 8px rgba(255,200,87,.6)}
+.qz-dots span.g{background:var(--ok);border-color:var(--ok)}
+.qz-dots span.b{background:var(--bad);border-color:var(--bad)}
+#qzQ{font-size:1.25rem;font-weight:700;margin-bottom:16px;line-height:1.4}
+#qzOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.qz-opt{display:flex;align-items:center;gap:10px;padding:14px;border-radius:13px;border:1px solid var(--line);background:rgba(9,14,36,.65);color:var(--snow);font-family:var(--body);font-size:.96rem;font-weight:600;cursor:pointer;text-align:left;transition:.2s}
+.qz-opt:hover{border-color:var(--ice);transform:translateY(-2px);box-shadow:0 6px 18px rgba(3,6,20,.5)}
+.qz-opt .key{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(125,216,255,.12);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--mono);font-size:.82rem;color:var(--ice)}
+.qz-opt.good{border-color:var(--ok);background:rgba(62,242,163,.14);box-shadow:0 0 18px rgba(62,242,163,.3)}
+.qz-opt.good .key{background:var(--ok);color:#081020;border-color:var(--ok)}
+.qz-opt.bad{border-color:var(--bad);background:rgba(255,90,122,.14);animation:shake .4s}
+#qzWhy{margin-top:14px;background:rgba(255,200,87,.08);border:1px solid rgba(255,200,87,.3);border-radius:12px;padding:12px 16px;color:#ffe3a3;font-size:.92rem}
+#qzNext{margin-top:16px}
+.res-top{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-bottom:14px}
+.res-score{font-family:var(--disp);font-size:3.4rem;color:var(--gold);text-shadow:0 0 24px rgba(255,200,87,.5);line-height:1}
+.res-grade{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.45),transparent 45%),linear-gradient(135deg,var(--red),#c22743);display:grid;place-items:center;font-family:var(--disp);font-size:2.1rem;color:#fff;transform:rotate(-8deg);box-shadow:0 0 26px rgba(255,90,122,.5);border:3px dashed rgba(255,255,255,.5)}
+#resMsg{color:#c4d2ee;font-size:1.05rem;margin-bottom:10px}
+#newRecord{display:inline-block;background:rgba(62,242,163,.14);border:1px solid var(--ok);color:var(--ok);border-radius:999px;padding:5px 14px;font-weight:800;font-size:.85rem;margin-bottom:12px;animation:pop .6s}
+#resMistakes{margin:14px 0 18px;display:flex;flex-direction:column;gap:8px}
+.mistake{background:rgba(255,90,122,.07);border:1px solid rgba(255,90,122,.3);border-radius:12px;padding:10px 14px;font-size:.88rem}
+.mistake b{color:var(--snow)}
+.mistake .my{color:var(--bad)} .mistake .ok{color:var(--ok)}
+.perfect{color:var(--ok);font-weight:700}
+
+/* ============ ШПАРГАЛКА ============ */
+.cheat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px}
+.f-card{background:linear-gradient(160deg,rgba(27,36,82,.92),rgba(15,21,52,.94));border:1px solid var(--line);border-top:3px solid var(--c);border-radius:16px;padding:16px 18px;transition:.25s}
+.f-card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(3,6,20,.5)}
+.f-card h4{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.f-card .f{font-family:Georgia,serif;font-style:italic;font-size:1.55rem;color:var(--snow);margin-bottom:6px}
+.f-card .u{font-family:var(--mono);font-size:.78rem;color:var(--c);margin-bottom:8px}
+.f-card a{font-size:.78rem;color:var(--ice);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:3px 9px;display:inline-block}
+.f-card a:hover{background:rgba(125,216,255,.1)}
+.cheat-extra{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}
+.units table{width:100%;border-collapse:collapse;font-size:.9rem}
+.units td{padding:7px 10px;border-bottom:1px solid rgba(125,216,255,.09)}
+.units td:first-child{color:var(--mut)}
+.units td:last-child{font-family:var(--mono);color:var(--ice);text-align:right}
+.consts{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.const{font-family:var(--mono);font-size:.84rem;background:rgba(255,200,87,.08);border:1px solid rgba(255,200,87,.3);color:var(--gold);border-radius:10px;padding:7px 12px}
+.defs{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.def{font-size:.88rem;color:#c4d2ee}
+.def b{color:var(--mint)}
+
+/* ============ ПОДВАЛ / СЕРВИС ============ */
+footer{margin-top:90px;padding:34px 24px 44px;border-top:1px solid var(--line);text-align:center;color:var(--mut);font-size:.9rem}
+footer .fbtns{margin-bottom:14px}
+footer .ny{color:var(--gold);font-weight:700;margin-top:8px}
+#toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);z-index:85;background:rgba(13,19,48,.95);border:1px solid var(--gold);color:var(--snow);border-radius:999px;padding:11px 22px;font-weight:700;opacity:0;pointer-events:none;transition:.35s;box-shadow:0 0 24px rgba(255,200,87,.35);max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.fly-flake{position:fixed;z-index:90;font-size:30px;pointer-events:none;filter:drop-shadow(0 0 8px #7dd8ff)}
+.modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(5,8,22,.72);backdrop-filter:blur(6px);padding:20px}
+.modal.open{display:flex}
+.modal-card{max-width:470px;text-align:center;padding:36px 30px;animation:modalIn .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes modalIn{from{transform:scale(.7);opacity:0}}
+.modal-card .big{font-size:4rem;line-height:1;margin-bottom:12px;filter:drop-shadow(0 0 20px rgba(62,242,176,.6))}
+.modal-card h3{font-family:var(--disp);font-size:1.5rem;margin-bottom:10px}
+.modal-card p{color:#c4d2ee;margin-bottom:20px}
+.modal-card .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* появление при скролле */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.3,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+
+/* ============ АДАПТИВ ============ */
+@media(max-width:1150px){#navBulbs{display:none}}
+@media(max-width:980px){
+  .hero{grid-template-columns:1fr;padding-top:110px;gap:24px}
+  .st-grid,.station.flip .st-grid{grid-template-columns:1fr;grid-template-areas:"theory" "lab" "check"}
+  .theory{position:static}
+  .cheat-extra{grid-template-columns:1fr}
+  .canvas-wrap{height:280px}
+}
+@media(max-width:960px){
+  #burger{display:block}
+  .links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(9,13,34,.97);border-bottom:1px solid var(--line);flex-direction:column;padding:10px 16px;gap:2px}
+  .links.open{display:flex}
+  .links a{padding:12px}
+}
+@media(max-width:560px){
+  .wrap{padding:0 14px}
+  .station{padding:16px}
+  .card{padding:16px}
+  .canvas-wrap{height:250px}
+  #soundBtn .sb-t{display:none}
+  .cd-cell b{font-size:1.5rem}
+  .hero h1{font-size:2rem}
+  .num input{width:130px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+  html{scroll-behavior:auto}
+}
+/* печать шпаргалки */
+@media print{
+  body{background:#fff}
+  .aurora,#bgSnow,#fx,.nav,.hero,.route,#stations,#quiz,footer,#toast,#modal,#printBtn,.sec-head p{display:none!important}
+  body::after{display:none}
+  #cheat *{color:#111!important;text-shadow:none!important;box-shadow:none!important}
+  .f-card,.card{background:#fff!important;border-color:#bbb!important}
+  .f-card{border-top-color:#555!important;break-inside:avoid}
+  .sec-head{margin:0 0 16px}
+  .const{border-color:#999!important}
+}
+</style>
+</head>
+<body>
+
+<div class="aurora" id="aurora"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+<canvas id="bgSnow"></canvas>
+<canvas id="fx"></canvas>
+
+<!-- ================= НАВИГАЦИЯ ================= -->
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#start">
+      <svg viewBox="0 0 32 32" fill="none"><g stroke="#7dd8ff" stroke-width="2" stroke-linecap="round"><path d="M16 3v26M5 9.5l22 13M27 9.5l-22 13"/><path d="M16 3l-3 3M16 3l3 3M16 29l-3-3M16 29l3-3M5 9.5l4.2.6M5 9.5l.6 4.2M27 22.5l-4.2-.6M27 22.5l-.6-4.2M27 9.5l-4.2.6M27 9.5l-.6 4.2M5 22.5l4.2-.6M5 22.5l.6-4.2"/></g><circle cx="16" cy="16" r="4" fill="#ffc857"/></svg>
+      Физ<em>Мороз</em>&nbsp;· 7 класс
+    </a>
+    <nav class="links" id="navLinks">
+      <a href="#start" class="act">Старт</a>
+      <a href="#stations">8 станций</a>
+      <a href="#quiz">Викторина</a>
+      <a href="#cheat">Шпаргалка</a>
+    </nav>
+    <div class="nav-right">
+      <div id="navBulbs" title="Собранные снежинки"></div>
+      <div class="chip-count" id="countChip" title="Снежинки за задания">❄ <b id="countNum">0/8</b></div>
+      <button id="soundBtn" type="button" aria-pressed="true" aria-label="Включить или выключить звук">🔔 <span class="sb-t">Звук</span></button>
+      <button id="burger" type="button" aria-label="Меню" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <div id="scrollFill"></div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= ГЕРОЙ ================= -->
+<section id="start" class="hero">
+  <div>
+    <span class="eyebrow rv">❄ Физика · 7 класс · I полугодие</span>
+    <h1 class="rv" style="--d:.08s">Новогодняя<br><span class="grad">лаборатория физики</span></h1>
+    <p class="lead rv" style="--d:.16s">Дед Мороз готовит сани, подарки и мандарины — а заодно повторяет с тобой всю физику первого полугодия: молекулы, скорость, плотность, силы, давление и Архимеда. Восемь живых лабораторий, снежинка за каждое задание и финальная викторина!</p>
+    <div class="count-card rv" style="--d:.24s">
+      <span class="cd-lbl">До Нового <b id="cdYear">2027</b> года:</span>
+      <div class="cd-cell"><b id="cdD">—</b><span>дней</span></div><span class="cd-sep">:</span>
+      <div class="cd-cell"><b id="cdH">—</b><span>часов</span></div><span class="cd-sep">:</span>
+      <div class="cd-cell"><b id="cdM">—</b><span>минут</span></div><span class="cd-sep">:</span>
+      <div class="cd-cell"><b id="cdS">—</b><span>секунд</span></div>
+    </div>
+    <div class="hero-cta rv" style="--d:.32s">
+      <a class="btn primary" href="#stations">🛷 Начать маршрут</a>
+      <a class="btn ghost" href="#quiz">🎁 Сразу к викторине</a>
+    </div>
+    <div class="topics rv" style="--d:.4s">
+      <span class="topic">Строение вещества</span><span class="topic">Движение и скорость</span><span class="topic">Масса и плотность</span><span class="topic">Силы природы</span><span class="topic">Давление</span><span class="topic">Плавание тел</span>
+    </div>
+  </div>
+  <div class="card globe-panel rv" style="--d:.2s">
+    <svg id="treeSvg" viewBox="0 0 320 330" aria-label="Ёлка знаний: игрушки загораются за выполненные задания">
+      <defs>
+        <radialGradient id="glassG" cx="35%" cy="28%" r="80%"><stop offset="0%" stop-color="rgba(125,216,255,.14)"/><stop offset="60%" stop-color="rgba(125,216,255,.04)"/><stop offset="100%" stop-color="rgba(13,19,48,.3)"/></radialGradient>
+        <linearGradient id="treeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3ef2b0"/><stop offset="100%" stop-color="#0f7a5c"/></linearGradient>
+        <linearGradient id="baseG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffc857"/><stop offset="100%" stop-color="#c77b2a"/></linearGradient>
+        <filter id="glowF" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <clipPath id="globeClip"><circle cx="160" cy="146" r="132"/></clipPath>
+      </defs>
+      <circle cx="160" cy="146" r="132" fill="url(#glassG)" stroke="rgba(125,216,255,.4)" stroke-width="2"/>
+      <path d="M75 75 Q100 40 140 32" stroke="rgba(255,255,255,.35)" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <g clip-path="url(#globeClip)">
+        <ellipse cx="160" cy="252" rx="118" ry="20" fill="#eef4ff"/>
+        <rect x="150" y="234" width="20" height="24" rx="3" fill="#8a5a3b"/>
+        <path d="M160 148 L76 246 L244 246 Z" fill="url(#treeG)"/>
+        <path d="M160 106 L88 200 L232 200 Z" fill="url(#treeG)"/>
+        <path d="M160 66 L102 152 L218 152 Z" fill="url(#treeG)"/>
+        <path d="M102 152 Q160 166 218 152" stroke="rgba(238,244,255,.5)" stroke-width="4" fill="none"/>
+        <path d="M88 200 Q160 216 232 200" stroke="rgba(238,244,255,.5)" stroke-width="4" fill="none"/>
+        <path d="M76 246 Q160 262 244 246" stroke="rgba(238,244,255,.5)" stroke-width="4" fill="none"/>
+        <g>
+          <circle class="tw" cx="128" cy="128" r="3" fill="#ffc857"/><circle class="tw" cx="176" cy="120" r="3" fill="#ff5a7a"/>
+          <circle class="tw" cx="112" cy="176" r="3" fill="#7dd8ff"/><circle class="tw" cx="196" cy="170" r="3" fill="#ffc857"/>
+          <circle class="tw" cx="140" cy="196" r="3" fill="#ff5ad1"/><circle class="tw" cx="100" cy="226" r="3" fill="#ff5a7a"/>
+          <circle class="tw" cx="188" cy="222" r="3" fill="#7dd8ff"/><circle class="tw" cx="222" cy="238" r="3" fill="#ffc857"/>
+        </g>
+        <circle class="orn" data-i="0" cx="140" cy="132" r="9" fill="#39406e" stroke="rgba(238,244,255,.35)"/>
+        <circle class="orn" data-i="1" cx="184" cy="140" r="9" fill="#39406e" stroke="rgba(238,244,255,.35)"/>
+        <circle class="orn" data-i="2" cx="116" cy="182" r="9" fill="#39406e" stroke="rgba(238,244,255,.35)"/>
+        <circle class="orn" data-i="3" cx="162" cy="176" r="9" fill="#39406e" stroke="rgba(238,244,255,.35)"/>
+        <circle class="orn" data-i="4" cx="206" cy="188" r="9" fill="#39406e" stroke="rgba(238,244,255,.35)"/>
+        <circle class="orn" data-i="5" cx="100" cy="230" r="9" fill="#39406e" stroke="rgba(238,244,255,.35)"/>
+        <circle class="orn" data-i="6" cx="152" cy="226" r="9" fill="#39406e" stroke="rgba(238,244,255,.35)"/>
+        <circle class="orn" data-i="7" cx="214" cy="234" r="9" fill="#39406e" stroke="rgba(238,244,255,.35)"/>
+        <g fill="#eef4ff" opacity=".85">
+          <circle class="gsnow" cx="80" cy="40" r="2.4" style="animation-duration:7s"/>
+          <circle class="gsnow" cx="130" cy="20" r="1.8" style="animation-duration:9s;animation-delay:-3s"/>
+          <circle class="gsnow" cx="200" cy="30" r="2.2" style="animation-duration:8s;animation-delay:-5s"/>
+          <circle class="gsnow" cx="250" cy="50" r="1.7" style="animation-duration:10s;animation-delay:-2s"/>
+          <circle class="gsnow" cx="170" cy="10" r="2" style="animation-duration:7.5s;animation-delay:-6s"/>
+          <circle class="gsnow" cx="105" cy="60" r="1.6" style="animation-duration:11s;animation-delay:-4s"/>
+        </g>
+      </g>
+      <polygon id="treeStar" points="160,42 165,55 179,55 168,64 172,78 160,69 148,78 152,64 141,55 155,55" fill="#ffc857"/>
+      <rect x="92" y="276" width="136" height="34" rx="9" fill="url(#baseG)"/>
+      <text x="160" y="298" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="13" fill="#3a2405">ФИЗИКА · 7 КЛАСС</text>
+    </svg>
+    <div class="tree-label">Ёлка знаний: <b id="treeCount">0/8</b> игрушек</div>
+    <div class="tree-sub" id="treeQuiz">Викторина ещё не пройдена</div>
+    <div class="howto"><span>1 · Пройди станции</span><span>2 · Собери 8 снежинок ❄</span><span>3 · Зажги звезду ⭐</span></div>
+  </div>
+</section>
+
+<!-- маршрут -->
+<div class="card route rv">
+  <h3>🎄 Маршрут Деда Мороза — нажми на огонёк, чтобы перейти к станции</h3>
+  <div class="route-line" id="routeLine"></div>
+</div>
+
+<!-- ================= СТАНЦИИ ================= -->
+<section id="stations">
+  <div class="sec-head rv">
+    <div class="kicker">Повторяем I полугодие</div>
+    <h2>Восемь станций — восемь снежинок</h2>
+    <p>На каждой станции: короткая теория, живая лаборатория с ручками управления и задание. Ответил верно — снежинка улетает в копилку, а на ёлке загорается игрушка.</p>
+  </div>
+
+  <!-- СТАНЦИЯ 1 -->
+  <article class="station rv" id="st1" style="--acc:#ff9f45;--accSoft:rgba(255,159,69,.15)">
+    <div class="st-head"><div class="st-num">1</div><div><div class="st-topic">Строение вещества</div><h3>🍊 Мандариновая диффузия</h3></div><span class="st-done">❄ снежинка получена</span></div>
+    <div class="st-grid">
+      <div class="card theory">
+        <h4>📖 Теория</h4>
+        <p>Все тела состоят из мельчайших частиц — <b>молекул и атомов</b>. Молекулы непрерывно и беспорядочно движутся, поэтому аромат мандарина разлетается по комнате даже без ветра.</p>
+        <p><b>Диффузия</b> — взаимное проникновение молекул одного вещества между молекулами другого.</p>
+        <p>🔥 Чем выше температура, тем быстрее движутся молекулы и тем быстрее идёт диффузия.</p>
+        <div class="formula">газы → быстрее всего<small>жидкости — медленнее, твёрдые тела — очень медленно</small></div>
+        <div class="tchips"><span class="tchip">твёрдое: форма + объём</span><span class="tchip">жидкое: только объём</span><span class="tchip">газ: ни формы, ни объёма</span></div>
+      </div>
+      <div class="card lab">
+        <div class="lab-top"><h4>🔬 Лаборатория: комната Деда Мороза</h4><span class="lab-note">почисти мандарин и следи за ароматом</span></div>
+        <div class="canvas-wrap"><canvas id="sim1"></canvas></div>
+        <div class="readouts">
+          <div class="stat"><span class="lbl">Скорость молекул</span><b id="s1speed">—</b></div>
+          <div class="stat"><span class="lbl">Аромат долетел до ёлки</span><b id="s1time">—</b></div>
+        </div>
+        <div class="controls">
+          <div class="ctrl"><div class="ctrl-l"><label for="s1temp">Температура</label><output id="s1tempVal">20 °C</output></div><input type="range" id="s1temp" min="-20" max="80" step="1" value="20"></div>
+          <div class="ctrl"><div class="ctrl-l"><label for="s1count">Молекул аромата</label><output id="s1countVal">120</output></div><input type="range" id="s1count" min="60" max="240" step="20" value="120"></div>
+          <label class="switch"><input type="checkbox" id="s1trails"><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-lbl">Траектории</span></label>
+          <div class="ctrl-btns">
+            <button class="btn small ghost" id="s1cold" type="button">❄ −10°</button>
+            <button class="btn small ghost" id="s1hot" type="button">🔥 +60°</button>
+            <button class="btn small gold" id="s1burst" type="button">🍊 Почистить мандарин</button>
+            <button class="btn small ghost" id="s1reset" type="button">↺ Сброс</button>
+          </div>
+        </div>
+      </div>
+      <div class="card check" data-st="0">
+        <div class="check-q"><span class="qq">❄ Задание на снежинку:</span>Почему в тёплой комнате аромат мандаринов распространяется быстрее?</div>
+        <div class="opts">
+          <button type="button" data-ok="1">Молекулы при нагревании движутся быстрее</button>
+          <button type="button" data-ok="0">Молекулы становятся больше</button>
+          <button type="button" data-ok="0">В тёплой комнате больше воздуха</button>
+        </div>
+        <div class="hint">💡 Температура — мера скорости движения молекул. Проверь в лаборатории: −10° и +60°.</div>
+        <div class="earned"><span class="fl">❄</span> Снежинка твоя! Диффузия покорена.</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- СТАНЦИЯ 2 -->
+  <article class="station flip rv" id="st2" style="--acc:#7dd8ff;--accSoft:rgba(125,216,255,.14)">
+    <div class="st-head"><div class="st-num">2</div><div><div class="st-topic">Механическое движение</div><h3>🛷 Сани Деда Мороза: скорость</h3></div><span class="st-done">❄ снежинка получена</span></div>
+    <div class="st-grid">
+      <div class="card theory">
+        <h4>📖 Теория</h4>
+        <p><b>Механическое движение</b> — изменение положения тела относительно других тел с течением времени. Линия движения — <b>траектория</b>, её длина — <b>путь s</b>.</p>
+        <p>При <b>равномерном</b> движении за любые равные промежутки времени тело проходит равные пути. Включи «отметки каждый час» — увидишь их!</p>
+        <div class="formula">v = s / t<small>скорость = путь ÷ время</small></div>
+        <div class="tchips"><span class="tchip">м/с · км/ч</span><span class="tchip">1 м/с = 3,6 км/ч</span><span class="tchip">72 км/ч = 20 м/с</span></div>
+      </div>
+      <div class="card lab">
+        <div class="lab-top"><h4>🔬 Лаборатория: ночной перелёт</h4><span class="lab-note">задай путь и время — сани покажут скорость</span></div>
+        <div class="canvas-wrap"><canvas id="sim2"></canvas></div>
+        <div class="readouts">
+          <div class="stat"><span class="lbl">Скорость v = s/t</span><b id="s2v">—</b></div>
+          <div class="stat"><span class="lbl">В системе СИ</span><b id="s2vms">—</b></div>
+          <div class="stat" style="flex:1"><span class="lbl">Статус</span><b id="s2status">Готов к запуску</b></div>
+        </div>
+        <div class="controls">
+          <div class="ctrl"><div class="ctrl-l"><label for="s2dist">Путь s</label><output id="s2distVal">120 км</output></div><input type="range" id="s2dist" min="30" max="300" step="10" value="120"></div>
+          <div class="ctrl"><div class="ctrl-l"><label for="s2time">Время t</label><output id="s2timeVal">3 ч</output></div><input type="range" id="s2time" min="1" max="6" step="0.5" value="3"></div>
+          <label class="switch"><input type="checkbox" id="s2strobe" checked><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-lbl">Отметки каждый час</span></label>
+          <div class="ctrl-btns">
+            <button class="btn small primary" id="s2go" type="button">🦌 Запуск!</button>
+            <button class="btn small ghost" id="s2reset" type="button">↺ Сброс</button>
+          </div>
+        </div>
+      </div>
+      <div class="card check" data-st="1" data-ans="30">
+        <div class="check-q"><span class="qq">❄ Задание на снежинку:</span>Сани пролетели 90 км за 3 ч. Какова их скорость? <em>(ответ в км/ч)</em></div>
+        <div class="num"><input inputmode="decimal" placeholder="Ответ, км/ч" aria-label="Ответ в км/ч"><button class="btn small gold" type="button">Проверить</button></div>
+        <div class="hint">💡 v = s/t = 90 км ÷ 3 ч. Ответ — число в км/ч.</div>
+        <div class="earned"><span class="fl">❄</span> Снежинка твоя! Олени впечатлены.</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- СТАНЦИЯ 3 -->
+  <article class="station rv" id="st3" style="--acc:#ff5a7a;--accSoft:rgba(255,90,122,.14)">
+    <div class="st-head"><div class="st-num">3</div><div><div class="st-topic">Масса и плотность</div><h3>🎁 Тайна подарка: плотность</h3></div><span class="st-done">❄ снежинка получена</span></div>
+    <div class="st-grid">
+      <div class="card theory">
+        <h4>📖 Теория</h4>
+        <p><b>Масса</b> — мера инертности тела: чем она больше, тем труднее изменить скорость. Измеряют весами, в килограммах.</p>
+        <p><b>Плотность</b> показывает, какая масса приходится на единицу объёма. У каждого вещества она своя — так Дед Мороз проверяет, что внутри подарка, не открывая его!</p>
+        <div class="formula">ρ = m / V<small>плотность = масса ÷ объём</small></div>
+        <div class="tchips"><span class="tchip">кг/м³ · г/см³</span><span class="tchip">1 г/см³ = 1000 кг/м³</span><span class="tchip">ρ воды = 1000 кг/м³</span></div>
+      </div>
+      <div class="card lab">
+        <div class="lab-top"><h4>🔬 Лаборатория: весы Деда Мороза</h4><span class="lab-note">выбери вещество и объём — гири уравновесят подарок</span></div>
+        <div class="canvas-wrap"><canvas id="sim3"></canvas></div>
+        <div class="readouts">
+          <div class="stat"><span class="lbl">Плотность ρ</span><b id="s3rho">—</b></div>
+          <div class="stat"><span class="lbl">Масса m = ρ·V</span><b id="s3m">—</b></div>
+        </div>
+        <div class="controls">
+          <div class="ctrl"><div class="ctrl-l"><label for="s3mat">Вещество подарка</label></div>
+            <select id="s3mat"><option value="foam">Пенопласт</option><option value="pine">Сосна</option><option value="ice" selected>Лёд</option><option value="choco">Шоколад</option><option value="glass">Стекло</option><option value="iron">Железо</option></select></div>
+          <div class="ctrl"><div class="ctrl-l"><label for="s3vol">Объём V</label><output id="s3volVal">500 см³</output></div><input type="range" id="s3vol" min="100" max="1000" step="50" value="500"></div>
+          <label class="switch"><input type="checkbox" id="s3kg"><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-lbl">Масса в кг</span></label>
+          <div class="ctrl-btns">
+            <button class="btn small gold" id="s3weigh" type="button">⚖ Взвесить</button>
+            <button class="btn small ghost" id="s3rand" type="button">🎲 Случайный подарок</button>
+            <button class="btn small ghost" id="s3reset" type="button">↺ Сброс</button>
+          </div>
+        </div>
+      </div>
+      <div class="card check" data-st="2">
+        <div class="check-q"><span class="qq">❄ Задание на снежинку:</span>Подарок массой 450 г занимает 500 см³. Из чего он сделан?</div>
+        <div class="opts">
+          <button type="button" data-ok="0">Сосна</button>
+          <button type="button" data-ok="1">Лёд</button>
+          <button type="button" data-ok="0">Шоколад</button>
+          <button type="button" data-ok="0">Железо</button>
+        </div>
+        <div class="hint">💡 ρ = m/V = 450 г ÷ 500 см³ = 0,9 г/см³ = 900 кг/м³. Загляни в таблицу плотностей лаборатории.</div>
+        <div class="earned"><span class="fl">❄</span> Снежинка твоя! Подарок разгадан.</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- СТАНЦИЯ 4 -->
+  <article class="station flip rv" id="st4" style="--acc:#9d8bff;--accSoft:rgba(157,139,255,.15)">
+    <div class="st-head"><div class="st-num">4</div><div><div class="st-topic">Сила тяжести · вес · упругость</div><h3>⚖ Ёлочные шары на разных планетах</h3></div><span class="st-done">❄ снежинка получена</span></div>
+    <div class="st-grid">
+      <div class="card theory">
+        <h4>📖 Теория</h4>
+        <p><b>Сила тяжести</b> тянет любое тело к планете: <b>F = m·g</b>, где g ≈ 9,8 Н/кг (в задачах берём ≈ 10). Сила измеряется в <b>ньютонах (Н)</b>.</p>
+        <p><b>Вес P</b> — сила, с которой тело давит на опору или растягивает подвес. В покое P = m·g. На Луне масса шара не меняется, а вес падает в ~6 раз!</p>
+        <p>Пружина растягивается по <b>закону Гука</b>: Fупр = k·x, где k — жёсткость, x — удлинение.</p>
+        <div class="formula">F<sub>тяж</sub> = m·g &nbsp;·&nbsp; F<sub>упр</sub> = k·x<small>вес в покое P = m·g</small></div>
+        <div class="tchips"><span class="tchip">g Земли ≈ 9,8 Н/кг</span><span class="tchip">g Луны ≈ 1,6 Н/кг</span><span class="tchip">g Марса ≈ 3,7 Н/кг</span></div>
+      </div>
+      <div class="card lab">
+        <div class="lab-top"><h4>🔬 Лаборатория: пружинные весы</h4><span class="lab-note">сравни, как тянет шар на Земле, Луне и Марсе</span></div>
+        <div class="canvas-wrap"><canvas id="sim4"></canvas></div>
+        <div class="readouts">
+          <div class="stat"><span class="lbl">g планеты</span><b id="s4g">—</b></div>
+          <div class="stat"><span class="lbl">F тяж = вес P</span><b id="s4f">—</b></div>
+          <div class="stat"><span class="lbl">Удлинение x = F/k</span><b id="s4x">—</b></div>
+        </div>
+        <div class="controls">
+          <div class="ctrl" style="flex:2 1 240px"><div class="ctrl-l"><span class="lab">Планета</span></div>
+            <div class="seg" id="s4planet"><button type="button" data-v="earth" class="on">🌍 Земля</button><button type="button" data-v="moon">🌙 Луна</button><button type="button" data-v="mars">🔴 Марс</button></div></div>
+          <div class="ctrl"><div class="ctrl-l"><label for="s4mass">Масса шара</label><output id="s4massVal">2 кг</output></div><input type="range" id="s4mass" min="0.5" max="5" step="0.5" value="2"></div>
+          <div class="ctrl"><div class="ctrl-l"><label for="s4k">Жёсткость k</label><output id="s4kVal">40 Н/м</output></div><input type="range" id="s4k" min="20" max="100" step="5" value="40"></div>
+          <label class="switch"><input type="checkbox" id="s4vec" checked><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-lbl">Векторы сил</span></label>
+          <div class="ctrl-btns"><button class="btn small ghost" id="s4reset" type="button">↺ Сброс</button></div>
+        </div>
+      </div>
+      <div class="card check" data-st="3" data-ans="20">
+        <div class="check-q"><span class="qq">❄ Задание на снежинку:</span>Чему равна сила тяжести, действующая на шар массой 2 кг на Земле? <em>(g ≈ 10 Н/кг, ответ в Н)</em></div>
+        <div class="num"><input inputmode="decimal" placeholder="Ответ, Н" aria-label="Ответ в ньютонах"><button class="btn small gold" type="button">Проверить</button></div>
+        <div class="hint">💡 F = m·g = 2 кг × 10 Н/кг. Ответ — число в ньютонах.</div>
+        <div class="earned"><span class="fl">❄</span> Снежинка твоя! Даже на Луне.</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- СТАНЦИЯ 5 -->
+  <article class="station rv" id="st5" style="--acc:#3ef2b0;--accSoft:rgba(62,242,176,.13)">
+    <div class="st-head"><div class="st-num">5</div><div><div class="st-topic">Сила трения</div><h3>🧊 Смажь полозья!</h3></div><span class="st-done">❄ снежинка получена</span></div>
+    <div class="st-grid">
+      <div class="card theory">
+        <h4>📖 Теория</h4>
+        <p>Когда одно тело скользит по поверхности другого, возникает <b>сила трения</b> — она направлена <b>против движения</b>.</p>
+        <p><b>Fтр = μ·N</b>: μ — коэффициент трения (зависит от поверхностей), N — сила прижатия. На горизонтальной поверхности N = m·g.</p>
+        <p>Смазка и шлифовка <b>уменьшают</b> трение, песок и шипы — <b>увеличивают</b>. Пока тяга не превысит трение, сани стоят!</p>
+        <div class="formula">F<sub>тр</sub> = μ·N<small>μ льда ≈ 0,03 · свежего снега ≈ 0,3 · асфальта ≈ 0,5</small></div>
+        <div class="tchips"><span class="tchip">смазка: μ × 0,5</span><span class="tchip">N = m·g</span><span class="tchip">g ≈ 10 Н/кг</span></div>
+      </div>
+      <div class="card lab">
+        <div class="lab-top"><h4>🔬 Лаборатория: тяга против трения</h4><span class="lab-note">подбери тягу так, чтобы сани поехали</span></div>
+        <div class="canvas-wrap"><canvas id="sim5"></canvas></div>
+        <div class="readouts">
+          <div class="stat"><span class="lbl">Прижатие N = m·g</span><b id="s5n">—</b></div>
+          <div class="stat"><span class="lbl">Трение Fтр = μ·N</span><b id="s5ftr">—</b></div>
+          <div class="stat" style="flex:1"><span class="lbl">Статус</span><b id="s5status">—</b></div>
+        </div>
+        <div class="controls">
+          <div class="ctrl" style="flex:2 1 280px"><div class="ctrl-l"><span class="lab">Поверхность</span></div>
+            <div class="seg" id="s5surf"><button type="button" data-v="ice" class="on">🧊 Лёд</button><button type="button" data-v="pack">❄ Укатанный снег</button><button type="button" data-v="fresh">🌨 Свежий снег</button><button type="button" data-v="asphalt">🛣 Асфальт</button></div></div>
+          <div class="ctrl"><div class="ctrl-l"><label for="s5force">Сила тяги F</label><output id="s5forceVal">120 Н</output></div><input type="range" id="s5force" min="0" max="500" step="10" value="120"></div>
+          <div class="ctrl"><div class="ctrl-l"><label for="s5mass">Масса саней</label><output id="s5massVal">60 кг</output></div><input type="range" id="s5mass" min="20" max="100" step="5" value="60"></div>
+          <label class="switch"><input type="checkbox" id="s5wax"><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-lbl">🕯 Смазка</span></label>
+          <label class="switch"><input type="checkbox" id="s5vec" checked><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-lbl">Векторы</span></label>
+          <div class="ctrl-btns"><button class="btn small ghost" id="s5reset" type="button">↺ Сброс</button></div>
+        </div>
+      </div>
+      <div class="card check" data-st="4">
+        <div class="check-q"><span class="qq">❄ Задание на снежинку:</span>Зачем Дед Мороз смазывает полозья саней перед долгим перелётом?</div>
+        <div class="opts">
+          <button type="button" data-ok="1">Чтобы уменьшить трение скольжения</button>
+          <button type="button" data-ok="0">Чтобы увеличить силу тяжести</button>
+          <button type="button" data-ok="0">Чтобы сани стали тяжелее</button>
+        </div>
+        <div class="hint">💡 Смазка делает поверхности более гладкими — коэффициент μ уменьшается. Включи «Смазку» и сравни Fтр.</div>
+        <div class="earned"><span class="fl">❄</span> Снежинка твоя! Полозья блестят.</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- СТАНЦИЯ 6 -->
+  <article class="station flip rv" id="st6" style="--acc:#ffc857;--accSoft:rgba(255,200,87,.14)">
+    <div class="st-head"><div class="st-num">6</div><div><div class="st-topic">Давление твёрдых тел</div><h3>⛷ Дед Мороз на снегу</h3></div><span class="st-done">❄ снежинка получена</span></div>
+    <div class="st-grid">
+      <div class="card theory">
+        <h4>📖 Теория</h4>
+        <p><b>Давление</b> — сила, действующая на единицу площади. Единица — <b>паскаль</b>: 1 Па = 1 Н/м².</p>
+        <p>Чем <b>больше площадь опоры</b>, тем <b>меньше давление</b>. Поэтому на лыжах Дед Мороз скользит по насту, а в валенках уходит в сугроб!</p>
+        <p>Лыжи, снегоступы, гусеницы — увеличивают S. Лезвия, кнопки, шипы — уменьшают.</p>
+        <div class="formula">p = F / S<small>давление = сила ÷ площадь опоры</small></div>
+        <div class="tchips"><span class="tchip">1 кПа = 1000 Па</span><span class="tchip">наст держит ≈ 3 кПа</span><span class="tchip">F = m·g, g ≈ 10</span></div>
+      </div>
+      <div class="card lab">
+        <div class="lab-top"><h4>🔬 Лаборатория: снежный полигон</h4><span class="lab-note">меняй обувь и массу — следи за манометром</span></div>
+        <div class="canvas-wrap"><canvas id="sim6"></canvas></div>
+        <div class="readouts">
+          <div class="stat"><span class="lbl">Сила F = m·g</span><b id="s6f">—</b></div>
+          <div class="stat"><span class="lbl">Давление p = F/S</span><b id="s6p">—</b></div>
+          <div class="stat ok" id="s6vWrap"><span class="lbl">Вердикт наста</span><b id="s6verdict">—</b></div>
+        </div>
+        <div class="controls">
+          <div class="ctrl" style="flex:2 1 280px"><div class="ctrl-l"><span class="lab">Опора</span></div>
+            <div class="seg" id="s6foot"><button type="button" data-v="ski" class="on">⛷ Лыжи · 0,3 м²</button><button type="button" data-v="shoes">🎾 Снегоступы · 0,12 м²</button><button type="button" data-v="valenki">🥾 Валенки · 0,04 м²</button><button type="button" data-v="one">🦩 Одна нога · 0,02 м²</button></div></div>
+          <div class="ctrl"><div class="ctrl-l"><label for="s6mass">Масса с мешком</label><output id="s6massVal">60 кг</output></div><input type="range" id="s6mass" min="40" max="120" step="5" value="60"></div>
+          <div class="ctrl-btns">
+            <button class="btn small gold" id="s6stomp" type="button">🦶 Притопнуть!</button>
+            <button class="btn small ghost" id="s6reset" type="button">↺ Сброс</button>
+          </div>
+        </div>
+      </div>
+      <div class="card check" data-st="5" data-ans="2000">
+        <div class="check-q"><span class="qq">❄ Задание на снежинку:</span>Дед Мороз массой 60 кг стоит на лыжах общей площадью 0,3 м². Какое давление он оказывает на снег? <em>(g ≈ 10 Н/кг, ответ в Па)</em></div>
+        <div class="num"><input inputmode="decimal" placeholder="Ответ, Па" aria-label="Ответ в паскалях"><button class="btn small gold" type="button">Проверить</button></div>
+        <div class="hint">💡 F = m·g = 600 Н; p = F/S = 600 ÷ 0,3. Ответ — число в паскалях.</div>
+        <div class="earned"><span class="fl">❄</span> Снежинка твоя! Наст выдержал.</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- СТАНЦИЯ 7 -->
+  <article class="station rv" id="st7" style="--acc:#5ab8ff;--accSoft:rgba(90,168,255,.14)">
+    <div class="st-head"><div class="st-num">7</div><div><div class="st-topic">Закон Паскаля · давление жидкости</div><h3>🌊 Снежный шар Паскаля</h3></div><span class="st-done">❄ снежинка получена</span></div>
+    <div class="st-grid">
+      <div class="card theory">
+        <h4>📖 Теория</h4>
+        <p><b>Закон Паскаля</b>: давление, производимое на жидкость или газ, передаётся в любую точку <b>без изменений во всех направлениях</b>. Нажми поршень — стрелки у всех стенок вырастут одинаково!</p>
+        <p>Внутри жидкости давление растёт с глубиной: столб жидкости давит своим весом. На этом работают гидравлический пресс и тормоза.</p>
+        <div class="formula">p = ρ·g·h<small>ρ — плотность жидкости, h — глубина</small></div>
+        <div class="tchips"><span class="tchip">ρ воды 1000</span><span class="tchip">ρ масла 900</span><span class="tchip">ρ сиропа 1300 кг/м³</span><span class="tchip">атм. ≈ 101 кПа</span></div>
+      </div>
+      <div class="card lab">
+        <div class="lab-top"><h4>🔬 Лаборатория: батискаф-шар</h4><span class="lab-note">опусти шар и нажми поршень — закон Паскаля в действии</span></div>
+        <div class="canvas-wrap"><canvas id="sim7"></canvas></div>
+        <div class="readouts">
+          <div class="stat"><span class="lbl">Плотность ρ</span><b id="s7rho">—</b></div>
+          <div class="stat"><span class="lbl">Давление p = ρ·g·h</span><b id="s7p">—</b></div>
+        </div>
+        <div class="controls">
+          <div class="ctrl" style="flex:2 1 240px"><div class="ctrl-l"><span class="lab">Жидкость</span></div>
+            <div class="seg" id="s7liq"><button type="button" data-v="water" class="on">💧 Вода</button><button type="button" data-v="oil">🫒 Масло</button><button type="button" data-v="syrup">🍒 Сироп</button></div></div>
+          <div class="ctrl"><div class="ctrl-l"><label for="s7depth">Глубина h</label><output id="s7depthVal">1,5 м</output></div><input type="range" id="s7depth" min="0" max="3" step="0.1" value="1.5"></div>
+          <label class="switch"><input type="checkbox" id="s7arr" checked><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-lbl">Стрелки давления</span></label>
+          <div class="ctrl-btns">
+            <button class="btn small primary" id="s7press" type="button">🫳 Нажать поршень</button>
+            <button class="btn small ghost" id="s7reset" type="button">↺ Сброс</button>
+          </div>
+        </div>
+      </div>
+      <div class="card check" data-st="6" data-ans="30000">
+        <div class="check-q"><span class="qq">❄ Задание на снежинку:</span>Чему равно давление воды на глубине 3 м? <em>(ρ = 1000 кг/м³, g ≈ 10 Н/кг, ответ в Па)</em></div>
+        <div class="num"><input inputmode="decimal" placeholder="Ответ, Па" aria-label="Ответ в паскалях"><button class="btn small gold" type="button">Проверить</button></div>
+        <div class="hint">💡 p = ρ·g·h = 1000 × 10 × 3. Ответ — число в паскалях.</div>
+        <div class="earned"><span class="fl">❄</span> Снежинка твоя! Паскаль доволен.</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- СТАНЦИЯ 8 -->
+  <article class="station flip rv" id="st8" style="--acc:#4de3c9;--accSoft:rgba(77,227,201,.13)">
+    <div class="st-head"><div class="st-num">8</div><div><div class="st-topic">Архимедова сила · плавание тел</div><h3>🧊 Льдинка в проруби</h3></div><span class="st-done">❄ снежинка получена</span></div>
+    <div class="st-grid">
+      <div class="card theory">
+        <h4>📖 Теория</h4>
+        <p>На тело в жидкости (или газе) действует выталкивающая <b>архимедова сила</b>: она равна весу вытесненной жидкости.</p>
+        <p>Сравниваем с силой тяжести: <b>F<sub>A</sub> &gt; F<sub>тяж</sub></b> — тело всплывает; <b>=</b> — плавает; <b>&lt;</b> — тонет. Проще: ρ тела &lt; ρ жидкости → плавает!</p>
+        <p>Сюрприз: в керосине даже лёд тонет — попробуй!</p>
+        <div class="formula">F<sub>A</sub> = ρ<sub>ж</sub>·g·V<sub>погр</sub><small>ρ льда 900 · пробки 240 · сосны 400 · стекла 2500 · стали 7800 кг/м³</small></div>
+        <div class="tchips"><span class="tchip">вода 1000</span><span class="tchip">керосин 800</span><span class="tchip">солёная вода 1200 кг/м³</span></div>
+      </div>
+      <div class="card lab">
+        <div class="lab-top"><h4>🔬 Лаборатория: новогодняя прорубь</h4><span class="lab-note">бросай тела в разные жидкости и сравни силы</span></div>
+        <div class="canvas-wrap"><canvas id="sim8"></canvas></div>
+        <div class="readouts">
+          <div class="stat"><span class="lbl">F тяж = m·g</span><b id="s8w">—</b></div>
+          <div class="stat"><span class="lbl">F Архимеда</span><b id="s8fa">—</b></div>
+          <div class="stat" style="flex:1"><span class="lbl">Вердикт</span><b id="s8verdict">—</b></div>
+        </div>
+        <div class="controls">
+          <div class="ctrl"><div class="ctrl-l"><label for="s8obj">Тело</label></div>
+            <select id="s8obj"><option value="ice" selected>🧊 Льдинка</option><option value="cork">🍾 Пробка</option><option value="pine">🪵 Деревянный шар</option><option value="glass">🔮 Стеклянный шар</option><option value="steel">⚙ Стальной шар</option></select></div>
+          <div class="ctrl" style="flex:2 1 240px"><div class="ctrl-l"><span class="lab">Жидкость</span></div>
+            <div class="seg" id="s8liq"><button type="button" data-v="water" class="on">💧 Вода</button><button type="button" data-v="kerosene">🛢 Керосин</button><button type="button" data-v="salt">🧂 Солёная вода</button></div></div>
+          <div class="ctrl"><div class="ctrl-l"><label for="s8vol">Объём тела</label><output id="s8volVal">2 л</output></div><input type="range" id="s8vol" min="0.5" max="5" step="0.5" value="2"></div>
+          <label class="switch"><input type="checkbox" id="s8arr" checked><span class="sw-track"><span class="sw-knob"></span></span><span class="sw-lbl">Векторы сил</span></label>
+          <div class="ctrl-btns">
+            <button class="btn small primary" id="s8drop" type="button">🫳 Отпустить</button>
+            <button class="btn small ghost" id="s8reset" type="button">↺ Сброс</button>
+          </div>
+        </div>
+      </div>
+      <div class="card check" data-st="7">
+        <div class="check-q"><span class="qq">❄ Задание на снежинку:</span>Почему льдинка плавает в воде, а стальной шарик тонет?</div>
+        <div class="opts">
+          <button type="button" data-ok="1">Плотность льда меньше плотности воды, а стали — больше</button>
+          <button type="button" data-ok="0">Лёд холоднее воды</button>
+          <button type="button" data-ok="0">На лёд архимедова сила не действует</button>
+        </div>
+        <div class="hint">💡 ρ льда = 900 кг/м³ &lt; ρ воды = 1000 кг/м³, а ρ стали = 7800 кг/м³ — больше. Сравни векторы в лаборатории.</div>
+        <div class="earned"><span class="fl">❄</span> Снежинка твоя! Архимед кричит «Эврика!»</div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- ================= ВИКТОРИНА ================= -->
+<section id="quiz">
+  <div class="sec-head rv">
+    <div class="kicker">Финальное испытание</div>
+    <h2>🎁 Большая новогодняя викторина</h2>
+    <p>10 вопросов по всему первому полугодию. Без таймера — думай спокойно. За 7+ правильных ответов Дед Мороз вручает медаль и запускает салют!</p>
+  </div>
+  <div class="card rv" id="quizBox">
+    <div id="qzIntro">
+      <p class="qz-rules">Правила простые: выбирай ответ (можно клавишами 1–4), читай пояснение после каждого вопроса и жми «Дальше». В конце — оценка, разбор ошибок и салют, если справился. Снежинки со станций не обязательны, но с ними веселее ❄</p>
+      <div class="qz-best">🏅 Лучший результат: <b id="bestScore">—</b></div><br>
+      <button class="btn primary" id="qzStart" type="button">🎄 Начать викторину</button>
+    </div>
+    <div id="qzPlay" class="hidden">
+      <div class="qz-top"><span id="qzStep">Вопрос 1 / 10</span><div class="qz-dots" id="qzDots"></div></div>
+      <h3 id="qzQ"></h3>
+      <div id="qzOpts"></div>
+      <div id="qzWhy" class="hidden" aria-live="polite"></div>
+      <button class="btn gold hidden" id="qzNext" type="button">Дальше →</button>
+    </div>
+    <div id="qzResult" class="hidden">
+      <div class="res-top"><div class="res-score" id="resScore">0/10</div><div class="res-grade" id="resGrade">5</div></div>
+      <span id="newRecord" class="hidden">✨ Новый рекорд!</span>
+      <p id="resMsg"></p>
+      <div id="resMistakes"></div>
+      <div class="ctrl-btns">
+        <button class="btn primary" id="qzAgain" type="button">↺ Пройти ещё раз</button>
+        <a class="btn ghost" href="#cheat">📜 К шпаргалке</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ШПАРГАЛКА ================= -->
+<section id="cheat">
+  <div class="sec-head rv">
+    <div class="kicker">Всё полугодие на одной странице</div>
+    <h2>📜 Шпаргалка Деда Мороза</h2>
+    <p>Все формулы, единицы и определения первого полугодия. Кнопка печати выведет на бумагу только эту страницу — удобно раздать классу.</p>
+    <button class="btn ghost small" id="printBtn" type="button" style="margin-top:12px">🖨 Распечатать шпаргалку</button>
+  </div>
+  <div class="cheat-grid">
+    <div class="f-card rv" style="--c:#7dd8ff"><h4>Скорость</h4><div class="f">v = s / t</div><div class="u">м/с · км/ч · 1 м/с = 3,6 км/ч</div><a href="#st2">станция 2 →</a></div>
+    <div class="f-card rv" style="--c:#ff5a7a;--d:.05s"><h4>Плотность</h4><div class="f">ρ = m / V</div><div class="u">кг/м³ · 1 г/см³ = 1000 кг/м³</div><a href="#st3">станция 3 →</a></div>
+    <div class="f-card rv" style="--c:#9d8bff;--d:.1s"><h4>Сила тяжести</h4><div class="f">F<sub>тяж</sub> = m·g</div><div class="u">Н · g ≈ 9,8 ≈ 10 Н/кг</div><a href="#st4">станция 4 →</a></div>
+    <div class="f-card rv" style="--c:#9d8bff;--d:.15s"><h4>Вес тела (в покое)</h4><div class="f">P = m·g</div><div class="u">Н · давит на опору / тянет подвес</div><a href="#st4">станция 4 →</a></div>
+    <div class="f-card rv" style="--c:#ff5ad1;--d:.2s"><h4>Закон Гука</h4><div class="f">F<sub>упр</sub> = k·x</div><div class="u">Н · k — Н/м · x — удлинение, м</div><a href="#st4">станция 4 →</a></div>
+    <div class="f-card rv" style="--c:#3ef2b0;--d:.25s"><h4>Сила трения</h4><div class="f">F<sub>тр</sub> = μ·N</div><div class="u">Н · на горизонтали N = m·g</div><a href="#st5">станция 5 →</a></div>
+    <div class="f-card rv" style="--c:#ffc857;--d:.3s"><h4>Давление</h4><div class="f">p = F / S</div><div class="u">Па = Н/м² · 1 кПа = 1000 Па</div><a href="#st6">станция 6 →</a></div>
+    <div class="f-card rv" style="--c:#5ab8ff;--d:.35s"><h4>Давление жидкости</h4><div class="f">p = ρ·g·h</div><div class="u">Па · h — глубина, м</div><a href="#st7">станция 7 →</a></div>
+    <div class="f-card rv" style="--c:#4de3c9;--d:.4s"><h4>Архимедова сила</h4><div class="f">F<sub>A</sub> = ρ<sub>ж</sub>·g·V</div><div class="u">Н · V — погружённый объём, м³</div><a href="#st8">станция 8 →</a></div>
+    <div class="f-card rv" style="--c:#ff9f45;--d:.45s"><h4>Цена деления</h4><div class="f">(A − B) / n</div><div class="u">A, B — соседние подписанные штрихи, n — делений между ними</div><a href="#st1">измерения →</a></div>
+  </div>
+  <div class="cheat-extra">
+    <div class="card units rv"><h4 style="color:var(--ice);margin-bottom:10px">📏 Единицы величин</h4>
+      <table>
+        <tr><td>Путь s</td><td>метр (м)</td></tr>
+        <tr><td>Время t</td><td>секунда (с)</td></tr>
+        <tr><td>Скорость v</td><td>м/с</td></tr>
+        <tr><td>Масса m</td><td>килограмм (кг)</td></tr>
+        <tr><td>Объём V</td><td>м³ · 1 л = 0,001 м³</td></tr>
+        <tr><td>Плотность ρ</td><td>кг/м³</td></tr>
+        <tr><td>Сила F, вес P</td><td>ньютон (Н)</td></tr>
+        <tr><td>Давление p</td><td>паскаль (Па)</td></tr>
+        <tr><td>Жёсткость k</td><td>Н/м</td></tr>
+      </table>
+    </div>
+    <div class="card rv" style="--d:.1s"><h4 style="color:var(--gold);margin-bottom:10px">⭐ Константы и переводы</h4>
+      <div class="consts">
+        <span class="const">g ≈ 9,8 ≈ 10 Н/кг</span><span class="const">ρ воды = 1000 кг/м³</span><span class="const">ρ льда = 900 кг/м³</span>
+        <span class="const">1 кПа = 1000 Па</span><span class="const">1 м/с = 3,6 км/ч</span><span class="const">1 г/см³ = 1000 кг/м³</span>
+        <span class="const">1 л = 1 дм³ = 0,001 м³</span><span class="const">атм. давление ≈ 101 кПа</span>
+      </div>
+    </div>
+  </div>
+  <div class="defs">
+    <div class="card def rv"><b>Инерция</b> — сохранение скорости тела, когда на него не действуют другие тела (или действия компенсируются).</div>
+    <div class="card def rv" style="--d:.07s"><b>Диффузия</b> — взаимное проникновение молекул одного вещества между молекулами другого; ускоряется при нагревании.</div>
+    <div class="card def rv" style="--d:.14s"><b>Закон Паскаля</b> — давление на жидкость или газ передаётся в любую точку без изменений во всех направлениях.</div>
+    <div class="card def rv" style="--d:.21s"><b>Условие плавания</b> — ρ тела &lt; ρ жидкости → плавает; ρ тела &gt; ρ жидкости → тонет; равны → плавает внутри жидкости.</div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="fbtns"><button class="btn ghost small" id="resetBtn" type="button">🗑 Сбросить прогресс</button></div>
+  <div>Новогодняя лаборатория физики · 7 класс, I полугодие · работает офлайн — просто открой файл</div>
+  <div class="ny">С Новым 2027 годом! 🎄 Пусть F тяги всегда будет больше F трения!</div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Маршрут пройден">
+  <div class="card modal-card">
+    <div class="big">🎄✨</div>
+    <h3>Все 8 снежинок собраны!</h3>
+    <p>Ёлка знаний засияла полностью — ты повторил всё первое полугодие! Осталось закрепить успех в большой викторине. Дед Мороз уже запрягает оленей.</p>
+    <div class="btns">
+      <button class="btn primary" id="modalQuiz" type="button">🎁 К викторине!</button>
+      <button class="btn ghost" id="modalClose" type="button">Пока погуляю</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================= УТИЛИТЫ ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const TAU=Math.PI*2;
+const ru=(n,d=0)=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:d});
+const setTxt=(id,s)=>{const el=document.getElementById(id);if(el)el.textContent=s;};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ACC=['#ff9f45','#7dd8ff','#ff5a7a','#9d8bff','#3ef2b0','#ffc857','#5ab8ff','#4de3c9'];
+const NAMES=['Диффузия','Скорость','Плотность','Силы','Трение','Давление','Паскаль','Архимед'];
+const PAL=['#7dd8ff','#3ef2b0','#ffc857','#ff5a7a','#9d8bff','#ff5ad1','#eef4ff','#ff9f45'];
+
+/* ================= СОХРАНЕНИЕ ================= */
+const KEY='nyPhysLab7.v1';
+let save={done:Array(8).fill(false),best:0,sound:true};
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);
+  if(Array.isArray(p.done)&&p.done.length===8)save.done=p.done.map(Boolean);
+  if(typeof p.best==='number')save.best=clamp(p.best,0,10);
+  if(typeof p.sound==='boolean')save.sound=p.sound;}}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
+let celebrated=save.done.every(Boolean);
+
+/* ================= ЗВУК (WebAudio, офлайн) ================= */
+const SFX={ctx:null,out:null,noise:null,
+ensure(){if(!this.ctx){try{const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();
+  this.out=this.ctx.createGain();this.out.gain.value=.9;this.out.connect(this.ctx.destination);
+  const len=Math.floor(this.ctx.sampleRate*.5);this.noise=this.ctx.createBuffer(1,len,this.ctx.sampleRate);
+  const d=this.noise.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;}catch(e){}}
+  if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});},
+tone(f,t,d,type,vol,f2){if(!this.ctx)return;try{const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(this.out);o.start(t);o.stop(t+d+.05);}catch(e){}},
+bell(f,t,d,vol){this.tone(f,t,d,'sine',vol);this.tone(f*2.51,t,d*.6,'sine',vol*.28);this.tone(f*4.1,t,d*.3,'sine',vol*.12);},
+hiss(t,d,vol,freq,q){if(!this.ctx||!this.noise)return;try{const s=this.ctx.createBufferSource();s.buffer=this.noise;s.loop=true;
+  const f=this.ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q||1;
+  const g=this.ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(f);f.connect(g);g.connect(this.out);s.start(t);s.stop(t+d+.05);}catch(e){}},
+play(n){if(!save.sound)return;this.ensure();if(!this.ctx)return;const t=this.ctx.currentTime+.01;
+  switch(n){
+  case 'click':this.tone(1250,t,.05,'triangle',.05);break;
+  case 'tick':this.tone(950,t,.04,'square',.04);break;
+  case 'pop':this.tone(300,t,.12,'triangle',.14,560);break;
+  case 'thud':this.tone(95,t,.22,'sine',.3,50);this.hiss(t,.12,.1,300,.8);break;
+  case 'splash':this.hiss(t,.3,.22,900,.7);this.tone(220,t,.15,'sine',.1,90);break;
+  case 'bells':for(let i=0;i<4;i++)this.hiss(t+i*.13,.1,.12,6500,2);break;
+  case 'correct':this.bell(784,t,.4,.2);this.bell(988,t+.09,.4,.18);this.bell(1319,t+.18,.6,.2);break;
+  case 'wrong':this.tone(210,t,.25,'sawtooth',.1,150);this.tone(150,t+.13,.3,'sawtooth',.09,100);break;
+  case 'snow':[880,1109,1319,1760].forEach((f,i)=>this.bell(f,t+i*.07,.5,.14));break;
+  case 'fanfare':{const E=659.25,G=784,C=523.25,D=587.33;
+    const seq=[[E,0],[E,.18],[E,.36],[E,.62],[E,.8],[E,.98],[E,1.24],[G,1.42],[C,1.6],[D,1.78],[E,1.96]];
+    seq.forEach(([f,tt],i)=>this.bell(f,t+tt,i===seq.length-1?.9:.32,.2));
+    for(let i=0;i<6;i++)this.hiss(t+2.1+i*.1,.09,.08,7000,2);break;}
+  }}};
+document.addEventListener('pointerdown',()=>SFX.ensure(),{once:true});
+function renderSound(){const b=$('#soundBtn');b.innerHTML=save.sound?'🔔 <span class="sb-t">Звук</span>':'🔕 <span class="sb-t">Тихо</span>';b.setAttribute('aria-pressed',String(save.sound));}
+$('#soundBtn').addEventListener('click',()=>{save.sound=!save.sound;persist();renderSound();if(save.sound){SFX.ensure();SFX.play('correct');}});
+renderSound();
+
+/* ================= ФОНОВЫЙ СНЕГ ================= */
+const bg={c:$('#bgSnow'),x:null,fl:[],w:0,h:0};
+bg.x=bg.c.getContext('2d');
+function bgResize(){const d=Math.min(1.5,window.devicePixelRatio||1);bg.w=innerWidth;bg.h=innerHeight;
+  bg.c.width=Math.round(bg.w*d);bg.c.height=Math.round(bg.h*d);bg.x.setTransform(d,0,0,d,0,0);
+  const n=REDUCED?36:Math.min(150,Math.round(bg.w*bg.h/14000));
+  bg.fl=Array.from({length:n},()=>({x:Math.random()*bg.w,y:Math.random()*bg.h,z:.3+Math.random()*.7,ph:Math.random()*TAU}));}
+addEventListener('resize',bgResize);bgResize();
+function bgStep(dt,t){const c=bg.x;c.clearRect(0,0,bg.w,bg.h);
+  for(const f of bg.fl){f.y+=(18+f.z*46)*dt;f.x+=(Math.sin(t*.6+f.ph)*12+7)*f.z*dt;
+    if(f.y>bg.h+8){f.y=-8;f.x=Math.random()*bg.w;}if(f.x>bg.w+8)f.x=-8;
+    const r=1+f.z*2.6;c.globalAlpha=.22+f.z*.45;
+    if(f.z>.88){c.strokeStyle='#eef4ff';c.lineWidth=1;
+      for(let k=0;k<3;k++){const a=f.ph+k*Math.PI/3+t*.2;
+        c.beginPath();c.moveTo(f.x-Math.cos(a)*r*1.8,f.y-Math.sin(a)*r*1.8);c.lineTo(f.x+Math.cos(a)*r*1.8,f.y+Math.sin(a)*r*1.8);c.stroke();}}
+    else{c.fillStyle='#eef4ff';c.beginPath();c.arc(f.x,f.y,r,0,TAU);c.fill();}}
+  c.globalAlpha=1;}
+
+/* ================= КОНФЕТТИ ================= */
+const fx={c:$('#fx'),x:null,parts:[],w:0,h:0,dirty:false,
+resize(){const d=Math.min(2,window.devicePixelRatio||1);this.w=innerWidth;this.h=innerHeight;
+  this.c.width=Math.round(this.w*d);this.c.height=Math.round(this.h*d);this.x.setTransform(d,0,0,d,0,0);},
+burst(x,y,n=14){for(let i=0;i<n;i++)this.parts.push({x,y,vx:rnd(-180,180),vy:rnd(-320,-60),rot:rnd(0,TAU),vr:rnd(-6,6),
+  col:PAL[Math.floor(Math.random()*PAL.length)],life:rnd(.9,1.7),sz:rnd(4,9),flake:Math.random()<.3});},
+big(){this.burst(this.w/2,this.h*.35,90);this.burst(this.w*.25,this.h*.5,50);this.burst(this.w*.75,this.h*.5,50);},
+step(dt){if(!this.parts.length){if(this.dirty){this.x.clearRect(0,0,this.w,this.h);this.dirty=false;}return;}
+  this.dirty=true;const c=this.x;c.clearRect(0,0,this.w,this.h);
+  this.parts=this.parts.filter(p=>p.life>0&&p.y<this.h+30);
+  for(const p of this.parts){p.vy+=560*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.max(0,1-1.2*dt);p.rot+=p.vr*dt;p.life-=dt;
+    c.globalAlpha=clamp(p.life/.5,0,1);
+    if(p.flake){c.strokeStyle='#eef4ff';c.lineWidth=1.4;
+      for(let k=0;k<3;k++){const a=p.rot+k*Math.PI/3;c.beginPath();c.moveTo(p.x-Math.cos(a)*p.sz,p.y-Math.sin(a)*p.sz);c.lineTo(p.x+Math.cos(a)*p.sz,p.y+Math.sin(a)*p.sz);c.stroke();}}
+    else{c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.fillStyle=p.col;c.fillRect(-p.sz/2,-p.sz/4,p.sz,p.sz/2);c.restore();}}
+  c.globalAlpha=1;}};
+fx.x=fx.c.getContext('2d');addEventListener('resize',()=>fx.resize());fx.resize();
+
+/* ================= ГРАФИЧЕСКИЕ ХЕЛПЕРЫ ================= */
+function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function drawText(c,s,x,y,size=12,col='#eef4ff',align='left',mono=false,bold=false){c.font=`${bold?'700 ':''}${size}px ${mono?'Consolas,monospace':'"Segoe UI",sans-serif'}`;c.fillStyle=col;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y);}
+function arrow(c,x1,y1,x2,y2,col,lw=4){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<6)return;
+  const a=Math.atan2(dy,dx),hs=Math.min(9,L*.4);
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.lineCap='round';
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-Math.cos(a)*hs*.7,y2-Math.sin(a)*hs*.7);c.stroke();
+  c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-Math.cos(a-.45)*hs*1.7,y2-Math.sin(a-.45)*hs*1.7);c.lineTo(x2-Math.cos(a+.45)*hs*1.7,y2-Math.sin(a+.45)*hs*1.7);c.closePath();c.fill();}
+function drawDM(c,x,y,s,pose='stand',t=0){c.save();c.translate(x,y);c.scale(s,s);
+  c.fillStyle='rgba(8,12,32,.3)';c.beginPath();c.ellipse(0,2,26,6,0,0,TAU);c.fill();
+  const boot='#232a52';c.fillStyle=boot;
+  if(pose==='one'){rr(c,-17,-10,14,10,3);c.fill();rr(c,7,-24,14,10,3);c.fill();}
+  else{rr(c,-17,-10,14,10,3);c.fill();rr(c,3,-10,14,10,3);c.fill();}
+  const g=c.createLinearGradient(0,-64,0,-8);g.addColorStop(0,'#ef4d6b');g.addColorStop(1,'#c22743');
+  c.fillStyle=g;c.beginPath();c.moveTo(-21,-8);c.lineTo(-15,-58);c.quadraticCurveTo(0,-66,15,-58);c.lineTo(21,-8);c.closePath();c.fill();
+  c.fillStyle='#f4f8ff';rr(c,-23,-16,46,9,4);c.fill();rr(c,-3.5,-62,7,50,3);c.fill();
+  c.fillStyle=boot;rr(c,-19,-40,38,7,2);c.fill();c.fillStyle='#ffc857';rr(c,-5,-41,10,9,2);c.fill();
+  c.strokeStyle='#c22743';c.lineWidth=9;c.lineCap='round';
+  if(pose==='pull'){c.beginPath();c.moveTo(-13,-52);c.lineTo(-19,-32);c.stroke();
+    c.beginPath();c.moveTo(12,-52);c.lineTo(30,-44);c.stroke();
+    c.fillStyle='#ffc857';c.beginPath();c.arc(-19,-30,5,0,TAU);c.fill();c.beginPath();c.arc(31,-44,5,0,TAU);c.fill();}
+  else{c.beginPath();c.moveTo(-14,-52);c.lineTo(-20,-30);c.stroke();c.beginPath();c.moveTo(14,-52);c.lineTo(20,-30);c.stroke();
+    c.fillStyle='#ffc857';c.beginPath();c.arc(-20,-28,5,0,TAU);c.fill();c.beginPath();c.arc(20,-28,5,0,TAU);c.fill();}
+  c.fillStyle='#ffd9b8';c.beginPath();c.arc(0,-72,11,0,TAU);c.fill();
+  c.fillStyle='#f4f8ff';c.beginPath();c.moveTo(-10,-69);c.quadraticCurveTo(-12,-50,0,-48);c.quadraticCurveTo(12,-50,10,-69);c.quadraticCurveTo(0,-61,-10,-69);c.closePath();c.fill();
+  c.beginPath();c.ellipse(-4,-66,4,2.4,-.3,0,TAU);c.fill();c.beginPath();c.ellipse(4,-66,4,2.4,.3,0,TAU);c.fill();
+  c.fillStyle='#232a52';c.beginPath();c.arc(-4,-74,1.4,0,TAU);c.fill();c.beginPath();c.arc(4,-74,1.4,0,TAU);c.fill();
+  c.fillStyle='#f4a58a';c.beginPath();c.arc(0,-70,2.5,0,TAU);c.fill();
+  c.fillStyle='#e0295a';c.beginPath();c.moveTo(-12,-80);c.lineTo(12,-80);c.lineTo(4,-96);c.closePath();c.fill();
+  c.fillStyle='#f4f8ff';rr(c,-13,-84,26,6,3);c.fill();c.beginPath();c.arc(5,-96,4.5,0,TAU);c.fill();
+  c.restore();}
+function fir(c,x,y,s,col='#134f42'){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#5a3a26';c.fillRect(-3,-6,6,8);
+  c.fillStyle=col;for(let i=0;i<3;i++){const w=26-i*6,ty=-6-i*14;c.beginPath();c.moveTo(0,ty-18);c.lineTo(-w/2,ty);c.lineTo(w/2,ty);c.closePath();c.fill();}
+  c.fillStyle='#ffc857';c.beginPath();c.arc(0,-52,2.4,0,TAU);c.fill();c.restore();}
+function starsDraw(c,stars,t){if(!stars)return;for(const s of stars){c.globalAlpha=.4+.5*Math.abs(Math.sin(t*1.3+s.ph));c.fillStyle='#eef4ff';c.beginPath();c.arc(s.x,s.y,s.r,0,TAU);c.fill();}c.globalAlpha=1;}
+function makeStars(w,h,n=34){return Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h*.5,r:rnd(.6,1.6),ph:Math.random()*TAU}));}
+
+/* ================= ЯДРО ИНТЕРФЕЙСА (не зависит от лабораторий) ================= */
+function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2600);}
+function flySnowflake(fromEl){const chip=$('#countChip');
+  if(!fromEl||!chip||!fromEl.getBoundingClientRect){renderProgress();return;}
+  const a=fromEl.getBoundingClientRect(),b=chip.getBoundingClientRect();
+  const el=document.createElement('div');el.className='fly-flake';el.textContent='❄';
+  el.style.left=(a.left+a.width/2-15)+'px';el.style.top=(a.top+a.height/2-15)+'px';
+  document.body.appendChild(el);
+  const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
+  const done=()=>{el.remove();renderProgress();chip.classList.remove('pop');void chip.offsetWidth;chip.classList.add('pop');};
+  if(el.animate){const an=el.animate([
+    {transform:'translate(0,0) scale(1)',opacity:1},
+    {transform:`translate(${dx*.5}px,${dy*.6-60}px) scale(1.3)`,opacity:1,offset:.55},
+    {transform:`translate(${dx}px,${dy}px) scale(.35)`,opacity:.7}],
+    {duration:950,easing:'cubic-bezier(.3,.6,.3,1)'});an.onfinish=done;}
+  else done();}
+function renderProgress(){const n=save.done.filter(Boolean).length;
+  setTxt('countNum',n+'/8');setTxt('treeCount',n+'/8');
+  $$('#navBulbs .bulb').forEach((b,i)=>b.classList.toggle('on',save.done[i]));
+  $$('.route-bulb').forEach((b,i)=>b.classList.toggle('on',save.done[i]));
+  $$('#treeSvg .orn').forEach(o=>{const i=+o.dataset.i;o.classList.toggle('lit',save.done[i]);o.setAttribute('fill',save.done[i]?ACC[i]:'#39406e');});
+  $('#treeStar').classList.toggle('lit',n===8);
+  $$('.station').forEach((st,i)=>st.classList.toggle('done',save.done[i]));
+  $$('.check').forEach(ch=>{const i=+ch.dataset.st;if(save.done[i]){ch.classList.add('passed');
+    const ok=ch.querySelector('[data-ok="1"]');if(ok)ok.classList.add('good');
+    const inp=ch.querySelector('.num input');if(inp){inp.value=ch.dataset.ans;inp.disabled=true;}
+    const btn=ch.querySelector('.num .btn');if(btn)btn.disabled=true;}});
+  setTxt('bestScore',save.best?save.best+'/10':'—');
+  setTxt('treeQuiz',save.best?`Викторина: ${save.best}/10 🏅`:'Викторина ещё не пройдена');}
+function award(i,el){if(save.done[i])return;save.done[i]=true;persist();
+  SFX.play('snow');flySnowflake(el);
+  const n=save.done.filter(Boolean).length;
+  setTimeout(()=>{toast(`❄ Снежинка ${n}/8 получена!`);
+    if(n===8&&!celebrated){celebrated=true;setTimeout(celebrate,600);}},1000);}
+function celebrate(){$('#modal').classList.add('open');SFX.play('fanfare');fx.big();}
+$('#modalClose').addEventListener('click',()=>$('#modal').classList.remove('open'));
+$('#modalQuiz').addEventListener('click',()=>{$('#modal').classList.remove('open');$('#quiz').scrollIntoView({behavior:'smooth'});});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('open');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('open');});
+
+/* гирлянда-маршрут и огоньки навигации */
+const routeLine=$('#routeLine'),navBulbs=$('#navBulbs');
+NAMES.forEach((nm,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='route-bulb';b.style.setProperty('--c',ACC[i]);
+  b.innerHTML=`<span class="rb-dot">${i+1}</span><span class="rb-label">${nm}</span>`;
+  b.addEventListener('click',()=>{SFX.play('click');document.getElementById('st'+(i+1)).scrollIntoView({behavior:'smooth'});});
+  routeLine.appendChild(b);
+  const nb=document.createElement('span');nb.className='bulb';nb.style.setProperty('--c',ACC[i]);nb.title=(i+1)+'. '+nm;
+  navBulbs.appendChild(nb);});
+
+/* обработчики заданий */
+$$('.check').forEach(ch=>{const i=+ch.dataset.st;
+  $$('.opts button',ch).forEach(b=>b.addEventListener('click',()=>{
+    if(save.done[i])return;
+    if(b.dataset.ok==='1'){b.classList.add('good');SFX.play('correct');
+      const r=b.getBoundingClientRect();fx.burst(r.left+r.width/2,r.top+r.height/2,14);award(i,b);}
+    else{b.classList.add('bad');ch.classList.add('hinted');SFX.play('wrong');
+      setTimeout(()=>b.classList.remove('bad'),700);}}));
+  const inp=ch.querySelector('.num input');
+  if(inp){const go=()=>{if(save.done[i])return;
+      const v=parseFloat(inp.value.trim().replace(',','.'));const ans=parseFloat(ch.dataset.ans);
+      if(isFinite(v)&&Math.abs(v-ans)<.01){SFX.play('correct');
+        const r=inp.getBoundingClientRect();fx.burst(r.left+r.width/2,r.top+r.height/2,14);award(i,inp);}
+      else{ch.classList.add('hinted','shake');SFX.play('wrong');setTimeout(()=>ch.classList.remove('shake'),500);}};
+    ch.querySelector('.num .btn').addEventListener('click',go);
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});}});
+
+/* ================= ВИКТОРИНА ================= */
+const QUIZ=[
+ {q:'Аромат мандаринов разлетается по всей комнате. Как называется это явление?',opts:['Диффузия','Инерция','Трение','Плавление'],ok:0,
+  why:'Диффузия — взаимное проникновение молекул: они хаотично движутся и перемешиваются сами, без ветра.'},
+ {q:'Быстрее всего диффузия идёт…',opts:['в газах','в жидкостях','в твёрдых телах','одинаково везде'],ok:0,
+  why:'В газах молекулы движутся свободнее и быстрее всего перемешиваются; в твёрдых телах диффузия может идти годами.'},
+ {q:'Сани Деда Мороза прошли 150 км за 3 ч. Их скорость?',opts:['50 км/ч','45 км/ч','60 км/ч','450 км/ч'],ok:0,
+  why:'v = s/t = 150 ÷ 3 = 50 км/ч.'},
+ {q:'Скорость снежной ракеты 72 км/ч. Сколько это в м/с?',opts:['20 м/с','7,2 м/с','72 м/с','259 м/с'],ok:0,
+  why:'км/ч → м/с: делим на 3,6. 72 ÷ 3,6 = 20 м/с.'},
+ {q:'Масса стального бруска 780 г, объём 100 см³. Его плотность?',opts:['7,8 г/см³','0,78 г/см³','78 г/см³','780 г/см³'],ok:0,
+  why:'ρ = m/V = 780 ÷ 100 = 7,8 г/см³ — это плотность железа (стали).'},
+ {q:'Олени резко остановились, а сани продолжают скользить вперёд. Почему?',opts:['Из-за инерции сани сохраняют скорость','На сани не действует сила тяжести','Трение исчезло','Сани стали легче'],ok:0,
+  why:'Инерция — сохранение скорости тела, пока другие тела не изменят её. Трение постепенно остановит сани.'},
+ {q:'Сила тяжести, действующая на мешок подарков массой 3 кг (g ≈ 10 Н/кг)?',opts:['30 Н','3 Н','0,3 Н','300 Н'],ok:0,
+  why:'F = m·g = 3 × 10 = 30 Н.'},
+ {q:'Зачем Деду Морозу лыжи на рыхлом снегу?',opts:['Увеличить площадь опоры и уменьшить давление','Уменьшить площадь и увеличить давление','Увеличить силу тяжести','Уменьшить массу'],ok:0,
+  why:'p = F/S: сила та же, площадь больше — давление меньше, снег не проваливается.'},
+ {q:'По закону Паскаля давление, производимое на жидкость, передаётся…',opts:['во все стороны одинаково','только вниз','только вверх','только по направлению силы'],ok:0,
+  why:'Жидкости и газы передают давление в любую точку без изменений во всех направлениях — на этом работает гидропресс.'},
+ {q:'Архимедова сила на льдину объёмом 0,002 м³, полностью погружённую в воду (ρ = 1000 кг/м³, g ≈ 10 Н/кг)?',opts:['20 Н','2 Н','200 Н','0,2 Н'],ok:0,
+  why:'F_A = ρж·g·V = 1000 × 10 × 0,002 = 20 Н.'}];
+let run=null,qi=0,qs=0,locked=false,wrongs=[];
+function showView(v){$('#qzIntro').classList.toggle('hidden',v!=='intro');
+  $('#qzPlay').classList.toggle('hidden',v!=='play');$('#qzResult').classList.toggle('hidden',v!=='result');}
+function startQuiz(){run=QUIZ.map(q=>{const ord=shuffle([0,1,2,3]);
+  return{q:q.q,why:q.why,opts:ord.map(i=>q.opts[i]),ok:ord.indexOf(q.ok)};});
+  qi=0;qs=0;wrongs=[];showView('play');renderQ();SFX.play('correct');}
+function renderDots(){const box=$('#qzDots');box.innerHTML='';
+  run.forEach((q,k)=>{const sp=document.createElement('span');
+    if(k<qi||(k===qi&&locked))sp.className=q._res==='g'?'g':'b';
+    else if(k===qi)sp.className='cur';
+    box.appendChild(sp);});}
+function renderQ(){locked=false;const q=run[qi];
+  setTxt('qzStep',`Вопрос ${qi+1} / ${run.length}`);renderDots();
+  $('#qzQ').textContent=q.q;
+  const box=$('#qzOpts');box.innerHTML='';
+  q.opts.forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.className='qz-opt';
+    b.innerHTML=`<span class="key">${k+1}</span><span>${o}</span>`;
+    b.addEventListener('click',()=>answer(k,b));box.appendChild(b);});
+  $('#qzWhy').classList.add('hidden');$('#qzNext').classList.add('hidden');}
+function answer(k,b){if(locked||!run)return;locked=true;const q=run[qi];
+  const btns=$$('#qzOpts .qz-opt');btns[q.ok].classList.add('good');
+  if(k===q.ok){qs++;q._res='g';SFX.play('correct');
+    const r=b.getBoundingClientRect();fx.burst(r.left+r.width/2,r.top+r.height/2,12);}
+  else{b.classList.add('bad');q._res='b';SFX.play('wrong');
+    wrongs.push({q:q.q,my:q.opts[k],ok:q.opts[q.ok]});}
+  renderDots();
+  const why=$('#qzWhy');why.textContent='💡 '+q.why;why.classList.remove('hidden');
+  const nx=$('#qzNext');nx.textContent=qi===run.length-1?'Результаты 🎁':'Дальше →';nx.classList.remove('hidden');}
+$('#qzNext').addEventListener('click',()=>{SFX.play('click');qi++;if(qi>=run.length)finishQuiz();else renderQ();});
+function finishQuiz(){showView('result');
+  setTxt('resScore',qs+' / '+run.length);
+  const grade=qs>=9?'5':qs>=7?'4':qs>=5?'3':'…';setTxt('resGrade',grade);
+  const msg=qs===10?'Дед Мороз в восторге! Ты — почётный физик его упряжки! 🏆':
+    qs>=9?'Почти идеально — твёрдая пятёрка! Олени аплодируют копытами.':
+    qs>=7?'Крепкая четвёрка! Ещё чуть-чуть — и будет идеально. Медаль твоя! 🏅':
+    qs>=5?'Тройка есть! Загляни в шпаргалку, повтори станции — и попробуй снова.':
+    'Мороз не страшит тех, кто повторяет! Пройди станции ещё раз — и всё получится. ❄';
+  setTxt('resMsg',msg);
+  const rec=$('#newRecord');
+  if(qs>save.best){save.best=qs;persist();rec.classList.remove('hidden');}else rec.classList.add('hidden');
+  const mbox=$('#resMistakes');mbox.innerHTML='';
+  if(!wrongs.length){mbox.innerHTML='<div class="perfect">✨ Ни одной ошибки! Безупречно.</div>';}
+  else wrongs.forEach(w=>{const d=document.createElement('div');d.className='mistake';
+    d.innerHTML=`<b>${w.q}</b><br><span class="my">Твой ответ: ${w.my}</span> · <span class="ok">Верно: ${w.ok}</span>`;
+    mbox.appendChild(d);});
+  renderProgress();
+  if(qs>=7){SFX.play('fanfare');fx.big();}else SFX.play('pop');}
+$('#qzStart').addEventListener('click',startQuiz);
+$('#qzAgain').addEventListener('click',startQuiz);
+document.addEventListener('keydown',e=>{
+  if($('#qzPlay').classList.contains('hidden')||locked)return;
+  const k=parseInt(e.key,10);
+  if(k>=1&&k<=4){const btns=$$('#qzOpts .qz-opt');if(btns[k-1])btns[k-1].click();}});
+
+/* сброс прогресса */
+$('#resetBtn').addEventListener('click',()=>{
+  if(!confirm('Сбросить все снежинки и результат викторины?'))return;
+  save.done=Array(8).fill(false);save.best=0;persist();celebrated=false;
+  $$('.check').forEach(ch=>{ch.classList.remove('passed','hinted');
+    $$('.good,.bad',ch).forEach(b=>b.classList.remove('good','bad'));
+    const inp=ch.querySelector('.num input');if(inp){inp.disabled=false;inp.value='';}
+    const btn=ch.querySelector('.num .btn');if(btn)btn.disabled=false;});
+  showView('intro');renderProgress();toast('Прогресс сброшен — снежинки снова ждут тебя! ❄');});
+
+/* ================= НАВИГАЦИЯ / СКРОЛЛ / ПОЯВЛЕНИЕ ================= */
+$('#burger').addEventListener('click',()=>{const l=$('#navLinks');const open=l.classList.toggle('open');
+  $('#burger').setAttribute('aria-expanded',String(open));});
+$$('#navLinks a').forEach(a=>a.addEventListener('click',()=>{$('#navLinks').classList.remove('open');
+  $('#burger').setAttribute('aria-expanded','false');}));
+const spy=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
+  $$('#navLinks a').forEach(a=>a.classList.toggle('act',a.getAttribute('href')==='#'+e.target.id));}});},
+  {rootMargin:'-35% 0px -60% 0px'});
+['start','stations','quiz','cheat'].forEach(id=>spy.observe(document.getElementById(id)));
+const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target);}}),{threshold:.1});
+$$('.rv').forEach(el=>rio.observe(el));
+/* страховка: первый экран показываем в любом случае */
+setTimeout(()=>{$$('.rv').forEach(el=>{const r=el.getBoundingClientRect();
+  if(r.top<innerHeight&&r.bottom>0)el.classList.add('in');});},600);
+addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;
+  $('#scrollFill').style.width=(max>0?scrollY/max*100:0)+'%';
+  if(!REDUCED)$('#aurora').style.transform=`translateY(${scrollY*.05}px)`;},{passive:true});
+
+/* ================= ОБРАТНЫЙ ОТСЧЁТ ================= */
+function tickCD(){const now=new Date();const target=new Date(now.getFullYear()+1,0,1);
+  setTxt('cdYear',target.getFullYear());
+  let d=Math.max(0,target-now);
+  const dd=Math.floor(d/864e5),hh=Math.floor(d/36e5)%24,mm=Math.floor(d/6e4)%60,ss=Math.floor(d/1e3)%60;
+  setTxt('cdD',String(dd));setTxt('cdH',String(hh).padStart(2,'0'));
+  setTxt('cdM',String(mm).padStart(2,'0'));setTxt('cdS',String(ss).padStart(2,'0'));}
+setInterval(tickCD,1000);tickCD();
+
+/* печать шпаргалки */
+$('#printBtn').addEventListener('click',()=>{SFX.play('click');window.print();});
+
+/* ================= ДВИЖОК СИМУЛЯЦИЙ ================= */
+const sims=[];
+function makeSim(canvas,impl){const ctx=canvas.getContext('2d');
+  const sim={canvas,ctx,w:300,h:200,active:false,p:{},st:{},stars:null,uiAcc:0};
+  const resize=()=>{try{const r=canvas.parentElement.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);
+    sim.w=Math.max(60,r.width);sim.h=Math.max(60,r.height);
+    canvas.width=Math.round(sim.w*dpr);canvas.height=Math.round(sim.h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(impl.resize)impl.resize(sim);}catch(e){console.error(e);}};
+  new ResizeObserver(resize).observe(canvas.parentElement);resize();
+  new IntersectionObserver(es=>{sim.active=es[0].isIntersecting;},{rootMargin:'120px'}).observe(canvas);
+  sim.step=(dt,t)=>{if(impl.update)impl.update(sim,dt,t);ctx.clearRect(0,0,sim.w,sim.h);impl.draw(sim,ctx,t);
+    sim.uiAcc+=dt;if(sim.uiAcc>.15){sim.uiAcc=0;if(impl.ui)impl.ui(sim);}};
+  sims.push(sim);
+  try{if(impl.init)impl.init(sim);}catch(e){console.error('init sim:',e);}
+  return sim;}
+
+/* привязки контролов */
+function bindRange(id,out,fmt,cb){const el=$('#'+id),o=$('#'+out);
+  const f=()=>{const v=parseFloat(el.value);o.textContent=fmt(v);cb(v);};
+  el.addEventListener('input',f);f();return el;}
+function setRange(id,v){const el=$('#'+id);el.value=v;el.dispatchEvent(new Event('input'));}
+function bindSeg(id,cb){const box=$('#'+id),btns=$$('button',box);
+  btns.forEach(b=>b.addEventListener('click',()=>{btns.forEach(x=>x.classList.remove('on'));b.classList.add('on');SFX.play('click');cb(b.dataset.v,b);}));
+  const on=box.querySelector('.on')||btns[0];on.classList.add('on');cb(on.dataset.v,on);
+  return v=>{const b=btns.find(x=>x.dataset.v===v);if(b){btns.forEach(x=>x.classList.remove('on'));b.classList.add('on');cb(v,b);}};}
+function bindCheck(id,cb){const el=$('#'+id);const f=()=>cb(el.checked);el.addEventListener('change',f);f();return el;}
+function bindBtn(id,cb){$('#'+id).addEventListener('click',()=>{SFX.play('click');cb();});}
+
+/* ================= СИМ 1: ДИФФУЗИЯ ================= */
+function spawnAroma(s){const st=s.st;st.mx=86;st.my=s.h*.52;
+  st.parts=Array.from({length:s.p.N},()=>({x:st.mx+rnd(-8,8),y:st.my+rnd(-8,8),a:rnd(0,TAU),tr:[]}));
+  st.peel=1;st.timer=0;st.reached=null;}
+const sim1=makeSim($('#sim1'),{
+  init(s){s.p={T:20,N:120,trails:false};Object.assign(s.st,{parts:[],peel:0,timer:0,reached:null});spawnAroma(s);},
+  resize(s){s.st.mx=86;s.st.my=s.h*.52;},
+  speed(s){return 22+(s.p.T+20)*1.15;},
+  update(s,dt){const st=s.st,sp=this.speed(s),x0=26,x1=s.w-58,y0=26,y1=s.h-26;
+    st.peel=Math.max(0,st.peel-dt*1.1);st.timer+=dt;
+    while(st.parts.length<s.p.N)st.parts.push({x:st.mx,y:st.my,a:rnd(0,TAU),tr:[]});
+    if(st.parts.length>s.p.N)st.parts.length=s.p.N;
+    for(const p of st.parts){p.a+=rnd(-2.4,2.4)*dt*3;
+      p.x+=Math.cos(p.a)*sp*dt;p.y+=Math.sin(p.a)*sp*dt;
+      if(p.x<x0){p.x=x0;p.a=Math.PI-p.a;}if(p.x>x1){p.x=x1;p.a=Math.PI-p.a;}
+      if(p.y<y0){p.y=y0;p.a=-p.a;}if(p.y>y1){p.y=y1;p.a=-p.a;}
+      if(st.reached===null&&p.x>s.w-130)st.reached=st.timer;
+      if(s.p.trails){p.tr.push(p.x,p.y);if(p.tr.length>20)p.tr.splice(0,2);}else if(p.tr.length)p.tr.length=0;}},
+  draw(s,c,t){const w=s.w,h=s.h,st=s.st;
+    const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#131a3e');g.addColorStop(1,'#0c1128');c.fillStyle=g;c.fillRect(0,0,w,h);
+    c.strokeStyle='rgba(125,216,255,.25)';c.lineWidth=2;rr(c,14,14,w-28,h-28,12);c.stroke();
+    for(let i=0;i<9;i++){const x=30+i*(w-60)/8;c.fillStyle=PAL[i%PAL.length];c.globalAlpha=.5+.5*Math.abs(Math.sin(t*2+i));c.beginPath();c.arc(x,20,3,0,TAU);c.fill();}c.globalAlpha=1;
+    drawText(c,'Комната Деда Мороза',24,40,12,'#9fb0d8');
+    fir(c,w-92,h-40,1.15,'#1a6b52');drawText(c,'ёлка',w-92,h-22,10,'#9fb0d8','center');
+    const mg=c.createRadialGradient(st.mx-8,st.my-8,4,st.mx,st.my,26);mg.addColorStop(0,'#ffcf8a');mg.addColorStop(1,'#ff8c2e');
+    c.fillStyle=mg;c.beginPath();c.arc(st.mx,st.my,24,0,TAU);c.fill();
+    c.fillStyle='rgba(200,110,30,.5)';for(let i=0;i<7;i++){const a=i*TAU/7;c.beginPath();c.arc(st.mx+Math.cos(a)*13,st.my+Math.sin(a)*13,1.6,0,TAU);c.fill();}
+    c.fillStyle='#3ef2b0';c.beginPath();c.ellipse(st.mx+6,st.my-26,8,4,-.5,0,TAU);c.fill();
+    if(st.peel>0){c.strokeStyle=`rgba(255,200,87,${st.peel})`;c.lineWidth=3;
+      for(let i=0;i<6;i++){const a=i*TAU/6+t;const r1=26+(1-st.peel)*16,r2=r1+10*st.peel;
+        c.beginPath();c.moveTo(st.mx+Math.cos(a)*r1,st.my+Math.sin(a)*r1);c.lineTo(st.mx+Math.cos(a)*r2,st.my+Math.sin(a)*r2);c.stroke();}}
+    for(const p of st.parts){
+      if(p.tr.length>3){c.strokeStyle='rgba(255,179,92,.22)';c.lineWidth=1.4;c.beginPath();c.moveTo(p.tr[0],p.tr[1]);
+        for(let i=2;i<p.tr.length;i+=2)c.lineTo(p.tr[i],p.tr[i+1]);c.stroke();}
+      c.fillStyle='rgba(255,190,110,.85)';c.beginPath();c.arc(p.x,p.y,2.2,0,TAU);c.fill();}
+    const tx=w-36,tt=(s.p.T+20)/100;
+    c.fillStyle='#0a0f2a';rr(c,tx-6,32,12,h-96,6);c.fill();c.strokeStyle='rgba(125,216,255,.35)';c.lineWidth=1.5;rr(c,tx-6,32,12,h-96,6);c.stroke();
+    const col=`rgb(${Math.round(lerp(125,255,tt))},${Math.round(lerp(216,90,tt))},${Math.round(lerp(255,122,tt))})`;
+    const mh=tt*(h-120);c.fillStyle=col;rr(c,tx-3.5,h-66-mh,7,mh+4,3);c.fill();
+    c.beginPath();c.arc(tx,h-52,9,0,TAU);c.fill();
+    for(let i=0;i<=4;i++){const y=h-66-i*(h-120)/4;c.strokeStyle='rgba(159,176,216,.5)';c.beginPath();c.moveTo(tx+8,y);c.lineTo(tx+13,y);c.stroke();
+      drawText(c,String(-20+i*25),tx+16,y,8,'#9fb0d8');}
+    drawText(c,ru(s.p.T)+' °C',tx-4,24,11,'#ffc857','center',true,true);
+    if(st.reached!==null)drawText(c,'Аромат у ёлки за '+ru(st.reached,1)+' с',w/2,40,12,'#ffc857','center',true,true);},
+  ui(s){setTxt('s1speed',ru(this.speed(s))+' у.е.');setTxt('s1time',s.st.reached!==null?ru(s.st.reached,1)+' с':'летит…');}
+});
+bindRange('s1temp','s1tempVal',v=>ru(v)+' °C',v=>{sim1.p.T=v;});
+bindRange('s1count','s1countVal',v=>ru(v),v=>{sim1.p.N=v;});
+bindCheck('s1trails',v=>{sim1.p.trails=v;});
+bindBtn('s1cold',()=>setRange('s1temp',-10));
+bindBtn('s1hot',()=>setRange('s1temp',60));
+bindBtn('s1burst',()=>{spawnAroma(sim1);SFX.play('pop');});
+bindBtn('s1reset',()=>{setRange('s1temp',20);setRange('s1count',120);
+  const tr=$('#s1trails');tr.checked=false;sim1.p.trails=false;spawnAroma(sim1);});
+
+/* ================= СИМ 2: САНИ ================= */
+const sim2=makeSim($('#sim2'),{
+  init(s){s.p={s:120,t:3,strobe:true};
+    Object.assign(s.st,{run:false,km:0,hours:0,ghosts:[],phase:0,spray:[],done:false,lastG:0});},
+  resize(s){s.stars=makeStars(s.w,s.h,30);},
+  sx(s){const start=s.w*.2,fin=s.w-130;return start+(fin-start)*(s.st.km/s.p.s);},
+  update(s,dt){const st=s.st,p=s.p,v=p.s/p.t;
+    if(st.run){const dur=clamp(p.t*1.1,2,9);st.hours+=dt*p.t/dur;
+      if(st.hours>=p.t){st.hours=p.t;st.run=false;st.done=true;SFX.play('bells');}
+      st.km=Math.min(p.s,v*st.hours);
+      const gh=Math.floor(st.hours);
+      if(gh>st.lastG&&gh<p.t){st.ghosts.push(gh);st.lastG=gh;}
+      const sx=this.sx(s),gy=s.h*.8;
+      if(Math.random()<.5)st.spray.push({x:sx-40,y:gy,vx:rnd(-60,-20),vy:rnd(-70,-20),life:.5});}
+    st.phase+=dt*(st.run?v*.5:1.2);
+    st.spray=st.spray.filter(q=>q.life>0);
+    for(const q of st.spray){q.life-=dt;q.vy+=300*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;}},
+  draw(s,c,t){const w=s.w,h=s.h,st=s.st,p=s.p,gy=h*.8,sc=w<480?.68:.88,start=w*.2,fin=w-130,v=p.s/p.t;
+    const g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,'#0a0f2e');g.addColorStop(1,'#1c2456');c.fillStyle=g;c.fillRect(0,0,w,gy);
+    starsDraw(c,s.stars,t);
+    c.fillStyle='#ffe9b0';c.beginPath();c.arc(w-70,44,17,0,TAU);c.fill();
+    c.fillStyle='rgba(255,233,176,.15)';c.beginPath();c.arc(w-70,44,26,0,TAU);c.fill();
+    const sg=c.createLinearGradient(0,gy,0,h);sg.addColorStop(0,'#eef4ff');sg.addColorStop(1,'#c9d9f5');c.fillStyle=sg;c.fillRect(0,gy,w,h-gy);
+    c.fillStyle='#1b2452';rr(c,w*.04,gy-46,44,46,3);c.fill();
+    c.beginPath();c.moveTo(w*.04-5,gy-46);c.lineTo(w*.04+22,gy-66);c.lineTo(w*.04+49,gy-46);c.closePath();c.fill();
+    c.fillStyle='#ffc857';c.fillRect(w*.04+8,gy-36,9,9);c.fillRect(w*.04+26,gy-36,9,9);
+    fir(c,w*.15,gy,0.9);
+    c.strokeStyle='rgba(159,176,216,.4)';c.setLineDash([6,7]);c.lineWidth=1.5;
+    c.beginPath();c.moveTo(start,gy+2);c.lineTo(fin,gy+2);c.stroke();c.setLineDash([]);
+    for(let i=0;i<=5;i++){const x=start+(fin-start)*i/5;c.strokeStyle='rgba(120,140,190,.5)';c.beginPath();c.moveTo(x,gy+2);c.lineTo(x,gy+8);c.stroke();
+      drawText(c,ru(p.s*i/5)+' км',x,gy+17,9,'#7f90bb','center',true);}
+    c.strokeStyle='#9fb0d8';c.lineWidth=3;c.beginPath();c.moveTo(fin,gy);c.lineTo(fin,gy-56);c.stroke();
+    c.fillStyle='#ff5a7a';c.beginPath();c.moveTo(fin,gy-56);c.lineTo(fin+26+Math.sin(t*5)*3,gy-48);c.lineTo(fin,gy-40);c.closePath();c.fill();
+    if(p.strobe)for(const gh of st.ghosts){const gx=start+(fin-start)*(v*gh/p.s);
+      c.globalAlpha=.25;c.fillStyle='#7dd8ff';rr(c,gx-38*sc,gy-26*sc,76*sc,18*sc,7);c.fill();
+      c.strokeStyle='#7dd8ff';c.lineWidth=2.5;c.beginPath();c.moveTo(gx-42*sc,gy);c.quadraticCurveTo(gx,gy+5,gx+42*sc,gy-8);c.stroke();c.globalAlpha=1;
+      drawText(c,gh+' ч',gx,gy-34*sc,10,'#7dd8ff','center',true);}
+    const sx=this.sx(s),gap=88*sc;
+    if(st.run){c.strokeStyle='rgba(125,216,255,.4)';c.lineWidth=2;
+      for(let i=0;i<4;i++){const ly=gy-10-i*9;c.beginPath();c.moveTo(sx-50-i*8,ly);c.lineTo(sx-50-i*8-clamp(v,10,120)*.4,ly);c.stroke();}}
+    /* олень */
+    c.save();c.translate(sx+gap,gy);c.scale(sc,sc);
+    const ph=st.phase,run=st.run;
+    c.strokeStyle='#8a5a3b';c.lineWidth=4;c.lineCap='round';
+    for(let i=0;i<4;i++){const hx=-14+i*9,a=run?Math.sin(ph*4+i*Math.PI/2)*.55:.06*(i%2?1:-1);
+      c.beginPath();c.moveTo(hx,-22);c.lineTo(hx+Math.sin(a)*16,-22+Math.cos(a)*20);c.stroke();}
+    c.fillStyle='#b07a4e';c.beginPath();c.ellipse(0,-28,22,12,0,0,TAU);c.fill();
+    c.beginPath();c.ellipse(20,-40,9,7,.4,0,TAU);c.fill();
+    c.strokeStyle='#d9b38c';c.lineWidth=2.5;
+    c.beginPath();c.moveTo(20,-46);c.lineTo(16,-58);c.moveTo(16,-52);c.lineTo(10,-56);c.moveTo(20,-46);c.lineTo(26,-58);c.moveTo(24,-52);c.lineTo(30,-56);c.stroke();
+    c.fillStyle='#232a52';c.beginPath();c.arc(23,-42,1.5,0,TAU);c.fill();
+    c.fillStyle='#ff5a7a';c.shadowColor='#ff5a7a';c.shadowBlur=8;c.beginPath();c.arc(29,-39,3.4,0,TAU);c.fill();c.shadowBlur=0;
+    c.restore();
+    c.strokeStyle='#ffc857';c.setLineDash([4,4]);c.lineWidth=2;
+    c.beginPath();c.moveTo(sx+40*sc,gy-20*sc);c.lineTo(sx+gap-14*sc,gy-30*sc);c.stroke();c.setLineDash([]);
+    /* сани */
+    c.save();c.translate(sx,gy);c.scale(sc,sc);
+    c.strokeStyle='#ffc857';c.lineWidth=3.5;c.beginPath();c.moveTo(-46,0);c.quadraticCurveTo(0,6,40,0);c.quadraticCurveTo(56,-4,54,-16);c.stroke();
+    c.lineWidth=2.5;c.beginPath();c.moveTo(-30,-1);c.lineTo(-30,-11);c.moveTo(20,-1);c.lineTo(20,-11);c.stroke();
+    const bg2=c.createLinearGradient(0,-30,0,-10);bg2.addColorStop(0,'#ef4d6b');bg2.addColorStop(1,'#c22743');
+    c.fillStyle=bg2;rr(c,-44,-30,86,20,9);c.fill();
+    c.strokeStyle='#ffc857';c.lineWidth=2;c.beginPath();c.arc(-8,-20,7,0,Math.PI*1.4);c.stroke();
+    c.fillStyle='#d9a441';c.beginPath();c.ellipse(-20,-40,17,14,0,0,TAU);c.fill();
+    c.fillStyle='#3ef2b0';rr(c,-31,-54,10,10,2);c.fill();c.fillStyle='#7dd8ff';rr(c,-17,-56,9,9,2);c.fill();
+    c.strokeStyle='#eef4ff';c.lineWidth=1.4;c.beginPath();c.moveTo(-26,-54);c.lineTo(-26,-44);c.moveTo(-12.5,-56);c.lineTo(-12.5,-47);c.stroke();
+    c.fillStyle='#c22743';rr(c,8,-46,20,18,7);c.fill();
+    c.fillStyle='#ffd9b8';c.beginPath();c.arc(18,-52,8,0,TAU);c.fill();
+    c.fillStyle='#f4f8ff';c.beginPath();c.moveTo(11,-50);c.quadraticCurveTo(18,-40,25,-50);c.quadraticCurveTo(18,-46,11,-50);c.fill();
+    c.fillStyle='#e0295a';c.beginPath();c.moveTo(10,-57);c.lineTo(26,-57);c.lineTo(20,-68);c.closePath();c.fill();
+    c.fillStyle='#f4f8ff';rr(c,9,-60,18,4.5,2);c.fill();c.beginPath();c.arc(20,-68,3.2,0,TAU);c.fill();
+    c.strokeStyle='#c22743';c.lineWidth=6;c.beginPath();c.moveTo(26,-40);c.lineTo(38,-34);c.stroke();
+    c.restore();
+    c.fillStyle='#eef4ff';for(const q of st.spray){c.globalAlpha=q.life*1.6;c.beginPath();c.arc(q.x,q.y,2.2,0,TAU);c.fill();}c.globalAlpha=1;
+    if(st.done)drawText(c,'Финиш!',fin-10,gy-70,13,'#3ef2b0','center',true,true);
+    if(!st.run&&!st.done)drawText(c,'Нажми «Запуск!»',w/2,34,12,'#9fb0d8','center');},
+  ui(s){const p=s.p,v=p.s/p.t;
+    setTxt('s2v',ru(v,1)+' км/ч');setTxt('s2vms',ru(v/3.6,1)+' м/с');
+    const st=s.st;
+    setTxt('s2status',st.run?`В пути: ${ru(st.km)} км · ${ru(st.hours,1)} ч`:st.done?`Финиш! ${ru(p.s)} км за ${ru(p.t,1)} ч`:'Готов к запуску');}
+});
+bindRange('s2dist','s2distVal',v=>ru(v)+' км',v=>{sim2.p.s=v;});
+bindRange('s2time','s2timeVal',v=>ru(v,1)+' ч',v=>{sim2.p.t=v;});
+bindCheck('s2strobe',v=>{sim2.p.strobe=v;});
+$('#s2go').addEventListener('click',()=>{const st=sim2.st;st.run=true;st.km=0;st.hours=0;st.ghosts=[];st.done=false;st.lastG=0;SFX.play('bells');});
+bindBtn('s2reset',()=>{setRange('s2dist',120);setRange('s2time',3);const st=sim2.st;st.run=false;st.done=false;st.km=0;st.hours=0;st.ghosts=[];});
+
+/* ================= СИМ 3: ПЛОТНОСТЬ ================= */
+const MATS=[{id:'foam',n:'Пенопласт',rho:100,c:'#eef4ff'},{id:'pine',n:'Сосна',rho:400,c:'#d9a441'},{id:'ice',n:'Лёд',rho:900,c:'#7dd8ff'},
+  {id:'choco',n:'Шоколад',rho:1300,c:'#b06a3b'},{id:'glass',n:'Стекло',rho:2500,c:'#9d8bff'},{id:'iron',n:'Железо',rho:7800,c:'#8fa3c8'}];
+const DEN=[5000,2000,1000,500,200,100,50,20,10,5,2,1];
+function weigh3(s){const m=MATS.find(x=>x.id===s.p.mat),grams=Math.round(m.rho*s.p.V/1000);
+  let rem=grams;const ws=[];for(const d of DEN){while(rem>=d&&ws.length<14){ws.push(d);rem-=d;}}
+  s.st.weights=ws;s.st.shown=0;s.st.animT=0;s.st.grams=grams;}
+const sim3=makeSim($('#sim3'),{
+  init(s){s.p={mat:'ice',V:500,kg:false};
+    Object.assign(s.st,{weights:[],shown:0,animT:0,tilt:.32,grams:0});weigh3(s);},
+  update(s,dt){const st=s.st;st.animT+=dt;
+    const target=Math.min(st.weights.length,Math.floor(st.animT/.22));
+    if(target>st.shown){st.shown=target;SFX.play('tick');}
+    const sum=st.weights.slice(0,st.shown).reduce((a,b)=>a+b,0);
+    const tt=st.grams>0?(st.grams-sum)/st.grams*.32:0;
+    st.tilt=lerp(st.tilt,tt,Math.min(1,dt*5));},
+  draw(s,c,t){const w=s.w,h=s.h,st=s.st,m=MATS.find(x=>x.id===s.p.mat),cx=w*.3,by=h-40,half=clamp(w*.19,70,130);
+    const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#12183a');g.addColorStop(1,'#0c1128');c.fillStyle=g;c.fillRect(0,0,w,h);
+    drawText(c,'Весы Деда Мороза',16,20,12,'#9fb0d8');
+    c.fillStyle='#23305e';rr(c,cx-34,by,68,10,4);c.fill();
+    c.beginPath();c.moveTo(cx-10,by);c.lineTo(cx-4,by-140);c.lineTo(cx+4,by-140);c.lineTo(cx+10,by);c.closePath();c.fill();
+    const py=by-140;
+    c.save();c.translate(cx,py);c.rotate(st.tilt);
+    c.strokeStyle='#ffc857';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-half,0);c.lineTo(half,0);c.stroke();
+    c.fillStyle='#ffc857';c.beginPath();c.arc(0,0,6,0,TAU);c.fill();
+    for(const side of[-1,1]){const ex=side*half;
+      c.strokeStyle='rgba(159,176,216,.7)';c.lineWidth=1.6;
+      c.beginPath();c.moveTo(ex,0);c.lineTo(ex-24,44);c.moveTo(ex,0);c.lineTo(ex+24,44);c.stroke();
+      c.fillStyle='#2a3568';c.beginPath();c.ellipse(ex,46,30,7,0,0,Math.PI);c.fill();
+      if(side===-1){const size=34+s.p.V/1000*44,bx=ex,byy=44-size;
+        c.fillStyle=m.c;rr(c,bx-size/2,byy,size,size,5);c.fill();
+        c.fillStyle='rgba(0,0,0,.18)';rr(c,bx-size/2,byy+size*.55,size,size*.45,5);c.fill();
+        c.strokeStyle='#ffc857';c.lineWidth=3;c.beginPath();c.moveTo(bx,byy);c.lineTo(bx,44);c.moveTo(bx-size/2,byy+size/2);c.lineTo(bx+size/2,byy+size/2);c.stroke();
+        c.fillStyle='#ffc857';c.beginPath();c.arc(bx-5,byy-3,4,0,TAU);c.arc(bx+5,byy-3,4,0,TAU);c.fill();}
+      else{const shown=st.weights.slice(0,st.shown);let row=0,col=0;
+        for(const d of shown){const ww=10+Math.log2(d)*3.4,x=ex-22+col*24;
+          if(col>1){col=0;row++;}
+          const y=44-row*15;
+          c.fillStyle='#8fa3c8';c.beginPath();c.moveTo(x-ww/2,y);c.lineTo(x+ww/2,y);c.lineTo(x+ww/2-3,y-12);c.lineTo(x-ww/2+3,y-12);c.closePath();c.fill();
+          c.fillStyle='#ffc857';c.beginPath();c.arc(x,y-13,2.4,0,TAU);c.fill();
+          col++;}
+        drawText(c,'гири: '+ru(st.weights.slice(0,st.shown).reduce((a,b)=>a+b,0))+' г',ex,62,10,'#9fb0d8','center',true);}}
+    c.restore();
+    drawText(c,m.n+' · '+ru(s.p.V)+' см³',cx,by+22,12,m.c,'center',true,true);
+    const x0=w*.56,bw=Math.max(50,w*.4-80),fs=w<480?9:11;
+    drawText(c,'ρ, кг/м³',x0,20,11,'#9fb0d8');
+    MATS.forEach((mm,i)=>{const y=44+i*((h-70)/6);
+      drawText(c,mm.n,x0,y,fs,mm.id===s.p.mat?'#eef4ff':'#9fb0d8');
+      const bl=mm.rho/7800*bw;
+      c.fillStyle=mm.id===s.p.mat?mm.c:'rgba(125,150,200,.35)';
+      rr(c,x0,y+7,Math.max(3,bl),9,4);c.fill();
+      if(mm.id===s.p.mat){c.strokeStyle='#ffc857';c.lineWidth=1.4;rr(c,x0,y+7,Math.max(3,bl),9,4);c.stroke();}
+      drawText(c,ru(mm.rho),Math.min(w-8,x0+bl+6),y+12,fs,mm.id===s.p.mat?'#ffc857':'#7f90bb','left',true);});},
+  ui(s){}
+});
+function upd3(){const m=MATS.find(x=>x.id===sim3.p.mat),grams=Math.round(m.rho*sim3.p.V/1000);
+  setTxt('s3rho',ru(m.rho)+' кг/м³');
+  setTxt('s3m',sim3.p.kg?ru(grams/1000,3)+' кг':ru(grams)+' г');weigh3(sim3);}
+$('#s3mat').addEventListener('change',e=>{sim3.p.mat=e.target.value;upd3();});
+bindRange('s3vol','s3volVal',v=>ru(v)+' см³',v=>{sim3.p.V=v;upd3();});
+bindCheck('s3kg',v=>{sim3.p.kg=v;upd3();});
+bindBtn('s3weigh',()=>weigh3(sim3));
+bindBtn('s3rand',()=>{const m=MATS[Math.floor(Math.random()*MATS.length)];$('#s3mat').value=m.id;sim3.p.mat=m.id;
+  setRange('s3vol',100+50*Math.floor(Math.random()*19));upd3();});
+bindBtn('s3reset',()=>{$('#s3mat').value='ice';sim3.p.mat='ice';const kg=$('#s3kg');kg.checked=false;sim3.p.kg=false;setRange('s3vol',500);upd3();});
+upd3();
+
+/* ================= СИМ 4: ПЛАНЕТЫ ================= */
+const PLANETS={earth:{n:'Земля',g:9.8},moon:{n:'Луна',g:1.6},mars:{n:'Марс',g:3.7}};
+const sim4=makeSim($('#sim4'),{
+  init(s){s.p={planet:'earth',m:2,k:40,vec:true};
+    Object.assign(s.st,{len:46,v:0,fade:1,prev:'earth'});s.stars=makeStars(s.w,s.h,40);},
+  resize(s){s.stars=makeStars(s.w,s.h,40);},
+  backdrop(c,s,pl,t,alpha){const w=s.w,h=s.h;c.save();c.globalAlpha=alpha;
+    if(pl==='earth'){const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a0f2e');g.addColorStop(1,'#1c2456');c.fillStyle=g;c.fillRect(0,0,w,h);
+      starsDraw(c,s.stars,t);c.fillStyle='#eef4ff';c.fillRect(0,h-36,w,36);fir(c,w*.12,h-36,.9);fir(c,w*.85,h-36,.7);}
+    else if(pl==='moon'){const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#04060f');g.addColorStop(1,'#12161f');c.fillStyle=g;c.fillRect(0,0,w,h);
+      starsDraw(c,s.stars,t);
+      c.fillStyle='#5ab8ff';c.beginPath();c.arc(w-64,60,22,0,TAU);c.fill();
+      c.fillStyle='#3ef2b0';c.beginPath();c.arc(w-72,54,7,0,TAU);c.arc(w-56,66,5,0,TAU);c.fill();
+      c.fillStyle='rgba(90,168,255,.2)';c.beginPath();c.arc(w-64,60,30,0,TAU);c.fill();
+      c.fillStyle='#6b7288';c.fillRect(0,h-36,w,36);
+      c.fillStyle='#565d72';for(let i=0;i<5;i++){c.beginPath();c.ellipse(w*(.1+i*.2),h-20,16,5,0,0,TAU);c.fill();}}
+    else{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2a0f14');g.addColorStop(1,'#5a2418');c.fillStyle=g;c.fillRect(0,0,w,h);
+      starsDraw(c,s.stars,t);
+      c.fillStyle='#c9d9f5';c.beginPath();c.arc(w*.8,40,5,0,TAU);c.fill();c.beginPath();c.arc(w*.88,58,3,0,TAU);c.fill();
+      c.fillStyle='#7a352a';c.beginPath();c.moveTo(0,h-30);c.quadraticCurveTo(w*.3,h-58,w*.6,h-32);c.quadraticCurveTo(w*.85,h-14,w,h-36);c.lineTo(w,h);c.lineTo(0,h);c.closePath();c.fill();}
+    c.restore();},
+  update(s,dt){const st=s.st,F=s.p.m*PLANETS[s.p.planet].g,target=50+F/s.p.k*34;
+    const acc=(target-st.len)*10-st.v*4;st.v+=acc*dt;st.len+=st.v*dt;
+    st.fade=Math.min(1,st.fade+dt*2);},
+  draw(s,c,t){const w=s.w,h=s.h,st=s.st,P=PLANETS[s.p.planet],F=s.p.m*P.g,cx=w*.46;
+    this.backdrop(c,s,st.prev,t,1);if(st.fade<1)this.backdrop(c,s,s.p.planet,t,st.fade);
+    c.fillStyle='#23305e';rr(c,cx-90,26,180,12,4);c.fill();c.strokeStyle='rgba(125,216,255,.3)';c.lineWidth=1;rr(c,cx-90,26,180,12,4);c.stroke();
+    for(let i=0;i<7;i++){c.fillStyle=PAL[i%PAL.length];c.globalAlpha=.5+.5*Math.abs(Math.sin(t*2.4+i));c.beginPath();c.arc(cx-75+i*25,42,2.6,0,TAU);c.fill();}c.globalAlpha=1;
+    const top=38,len=Math.max(20,st.len);
+    c.strokeStyle='#9fb0d8';c.lineWidth=3;c.lineJoin='round';c.beginPath();c.moveTo(cx,top);
+    const n=12;for(let i=1;i<=n;i++){const y=top+len*i/n,x=cx+(i%2?12:-12)*(i===n?0:1);c.lineTo(x,y);}c.stroke();
+    const r=15+s.p.m*4,by=top+len+r;
+    const bg2=c.createRadialGradient(cx-r*.35,by-r*.35,r*.2,cx,by,r);bg2.addColorStop(0,'#ff8ba3');bg2.addColorStop(.6,'#ff5a7a');bg2.addColorStop(1,'#9d8bff');
+    c.fillStyle='#ffc857';rr(c,cx-6,by-r-9,12,9,2);c.fill();
+    c.fillStyle=bg2;c.beginPath();c.arc(cx,by,r,0,TAU);c.fill();
+    c.strokeStyle='rgba(238,244,255,.6)';c.lineWidth=2;c.beginPath();c.arc(cx-r*.3,by-r*.3,r*.45,Math.PI*.9,Math.PI*1.5);c.stroke();
+    c.strokeStyle='rgba(238,244,255,.5)';c.lineWidth=1.4;
+    for(let k=0;k<3;k++){const a=k*Math.PI/3;c.beginPath();c.moveTo(cx-Math.cos(a)*r*.45,by-Math.sin(a)*r*.45);c.lineTo(cx+Math.cos(a)*r*.45,by+Math.sin(a)*r*.45);c.stroke();}
+    const rx=cx+92,zero=88;
+    c.strokeStyle='rgba(159,176,216,.5)';c.lineWidth=1.5;c.beginPath();c.moveTo(rx,zero);c.lineTo(rx,Math.min(h-40,zero+50/s.p.k*34+20));c.stroke();
+    for(let fN=0;fN<=50;fN+=10){const y=zero+fN/s.p.k*34;if(y>h-34)break;
+      c.beginPath();c.moveTo(rx,y);c.lineTo(rx+7,y);c.stroke();drawText(c,fN+' Н',rx+11,y,9,'#9fb0d8','left',true);}
+    const my=zero+F/s.p.k*34;
+    if(my<h-20){c.fillStyle='#ffc857';c.beginPath();c.moveTo(rx-2,my);c.lineTo(rx-10,my-5);c.lineTo(rx-10,my+5);c.closePath();c.fill();
+      drawText(c,ru(F,1)+' Н',rx-14,my,11,'#ffc857','right',true,true);}
+    if(s.p.vec){const al=Math.min(84,F*1.7+10);
+      arrow(c,cx,by,cx,Math.min(h-14,by+al),'#ff5a7a',4);drawText(c,'F тяж',cx+10,Math.min(h-14,by+al),10,'#ff5a7a');
+      arrow(c,cx,by-r,cx,Math.max(44,by-r-al),'#3ef2b0',4);drawText(c,'F упр',cx+10,Math.max(48,by-r-al),10,'#3ef2b0');}
+    drawText(c,P.n+' · g = '+ru(P.g,1)+' Н/кг',16,h-16,12,'#eef4ff','left',true,true);},
+  ui(s){}
+});
+function upd4(){const P=PLANETS[sim4.p.planet],F=sim4.p.m*P.g;
+  setTxt('s4g',ru(P.g,1)+' Н/кг');setTxt('s4f',ru(F,1)+' Н');setTxt('s4x',ru(F/sim4.p.k*100)+' см');}
+bindSeg('s4planet',v=>{const st=sim4.st;if(sim4.p.planet!==v){st.prev=sim4.p.planet;st.fade=0;st.v+=55;SFX.play('pop');}sim4.p.planet=v;upd4();});
+bindRange('s4mass','s4massVal',v=>ru(v,1)+' кг',v=>{sim4.p.m=v;upd4();});
+bindRange('s4k','s4kVal',v=>ru(v)+' Н/м',v=>{sim4.p.k=v;upd4();});
+bindCheck('s4vec',v=>{sim4.p.vec=v;});
+bindBtn('s4reset',()=>{setRange('s4mass',2);setRange('s4k',40);$('#s4planet button[data-v=earth]').click();
+  const vc=$('#s4vec');vc.checked=true;sim4.p.vec=true;});
+
+/* ================= СИМ 5: ТРЕНИЕ ================= */
+const SURF={ice:{n:'Лёд',mu:.03},pack:{n:'Укатанный снег',mu:.15},fresh:{n:'Свежий снег',mu:.3},asphalt:{n:'Асфальт',mu:.5}};
+const sim5=makeSim($('#sim5'),{
+  init(s){s.p={surf:'ice',F:120,m:60,wax:false,vec:true};
+    Object.assign(s.st,{x:110,v:0,phase:0,wasMoving:false,ftr:0,a:0,N:0});},
+  resize(s){s.stars=makeStars(s.w,s.h,24);},
+  update(s,dt){const st=s.st,p=s.p,base=SURF[p.surf].mu,mu=p.wax?base*.5:base;
+    st.N=p.m*10;st.ftr=mu*st.N;
+    const moving0=st.v>.01;
+    if(moving0||p.F>st.ftr){st.a=(p.F-st.ftr)/p.m;st.v=Math.max(0,st.v+st.a*dt);}else{st.v=0;st.a=0;}
+    const moving=st.v>.01;
+    if(moving&&!st.wasMoving)SFX.play('bells');
+    st.wasMoving=moving;
+    st.x+=st.v*dt*22;if(st.x>s.w+150)st.x=-150;
+    st.phase+=dt*(moving?st.v*6:1.5);},
+  draw(s,c,t){const w=s.w,h=s.h,st=s.st,p=s.p,gy=h*.72;
+    const g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,'#0a0f2e');g.addColorStop(1,'#1a2150');c.fillStyle=g;c.fillRect(0,0,w,gy);
+    starsDraw(c,s.stars,t);
+    if(p.surf==='ice'){const gg=c.createLinearGradient(0,gy,0,h);gg.addColorStop(0,'#bfe6ff');gg.addColorStop(1,'#6fb6e8');c.fillStyle=gg;c.fillRect(0,gy,w,h-gy);
+      c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1.5;for(let i=0;i<6;i++){c.beginPath();c.moveTo(i*w/5,gy+12+i*4);c.lineTo(i*w/5+60,gy+6+i*4);c.stroke();}}
+    else if(p.surf==='pack'){c.fillStyle='#dfe9fb';c.fillRect(0,gy,w,h-gy);
+      c.fillStyle='rgba(150,175,220,.4)';for(let i=0;i<26;i++){c.beginPath();c.arc((i*53)%w,gy+10+(i*31)%(h-gy-14),1.6,0,TAU);c.fill();}}
+    else if(p.surf==='fresh'){c.fillStyle='#f4f8ff';c.fillRect(0,gy,w,h-gy);
+      c.fillStyle='#f4f8ff';for(let i=0;i<w/26;i++){c.beginPath();c.arc(i*26+13,gy,10,Math.PI,0);c.fill();}
+      c.fillStyle='rgba(160,185,230,.35)';for(let i=0;i<16;i++){c.beginPath();c.arc((i*67)%w,gy+16+(i*23)%(h-gy-20),2,0,TAU);c.fill();}}
+    else{c.fillStyle='#262c44';c.fillRect(0,gy,w,h-gy);
+      c.fillStyle='rgba(159,176,216,.25)';for(let i=0;i<40;i++){c.fillRect((i*47)%w,gy+6+(i*29)%(h-gy-10),2,2);}
+      c.strokeStyle='rgba(255,200,87,.5)';c.setLineDash([16,14]);c.lineWidth=3;c.beginPath();c.moveTo(0,gy+(h-gy)/2);c.lineTo(w,gy+(h-gy)/2);c.stroke();c.setLineDash([]);}
+    drawText(c,SURF[p.surf].n+' · μ = '+ru(p.wax?SURF[p.surf].mu*.5:SURF[p.surf].mu,3),14,20,12,'#9fb0d8','left',true);
+    const x=st.x,moving=st.v>.01,bob=moving?Math.abs(Math.sin(st.phase))*3:0;
+    if(st.v>1.5){c.strokeStyle='rgba(125,216,255,.35)';c.lineWidth=2;
+      for(let i=0;i<3;i++){c.beginPath();c.moveTo(x-52,gy-8-i*8);c.lineTo(x-52-st.v*7,gy-8-i*8);c.stroke();}}
+    c.save();c.translate(x,gy);
+    c.strokeStyle='#ffc857';c.lineWidth=3;c.beginPath();c.moveTo(-44,0);c.quadraticCurveTo(0,5,42,0);c.quadraticCurveTo(52,-3,50,-11);c.stroke();
+    c.beginPath();c.moveTo(-30,-1);c.lineTo(-30,-9);c.moveTo(22,-1);c.lineTo(22,-9);c.stroke();
+    c.fillStyle='#d9a441';rr(c,-40,-17,80,8,3);c.fill();
+    c.strokeStyle='rgba(120,70,20,.5)';c.lineWidth=1;for(let i=1;i<4;i++){c.beginPath();c.moveTo(-40+i*20,-17);c.lineTo(-40+i*20,-9);c.stroke();}
+    c.fillStyle='#3ef2b0';rr(c,-28,-35,17,18,2);c.fill();c.fillStyle='#ff5ad1';rr(c,-6,-31,14,14,2);c.fill();
+    c.strokeStyle='#eef4ff';c.lineWidth=1.4;c.beginPath();c.moveTo(-19.5,-35);c.lineTo(-19.5,-17);c.moveTo(1,-31);c.lineTo(1,-17);c.stroke();
+    if(p.wax){c.fillStyle='#ffe9b0';for(let i=0;i<3;i++){const sx2=-30+i*30,al=.4+.6*Math.abs(Math.sin(t*4+i));c.globalAlpha=al;
+      c.beginPath();c.moveTo(sx2,-4);c.lineTo(sx2+3,-1);c.lineTo(sx2,2);c.lineTo(sx2-3,-1);c.closePath();c.fill();}c.globalAlpha=1;}
+    c.restore();
+    c.strokeStyle='#d9b38c';c.lineWidth=2.5;c.beginPath();c.moveTo(x+40,gy-14);c.lineTo(x+72,gy-42-bob);c.stroke();
+    drawDM(c,x+92,gy-bob,.78,'pull',t);
+    if(p.vec){arrow(c,x+118,gy-46-bob,x+118+p.F/500*80,gy-46-bob,'#ffc857',4);
+      drawText(c,'F тяги '+ru(p.F)+' Н',x+120,gy-60-bob,10,'#ffc857');
+      if(st.ftr>0){arrow(c,x-42,gy-4,x-42-Math.max(14,st.ftr/500*80),gy-4,'#ff5a7a',4);
+        drawText(c,'Fтр '+ru(st.ftr,1)+' Н',x-46,gy+14,10,'#ff5a7a','right');}}
+    if(!moving&&p.F<=st.ftr)drawText(c,'Не хватает тяги! F ≤ Fтр',w/2,44,12,'#ffc857','center',true,true);},
+  ui(s){const st=s.st,moving=st.v>.01;
+    setTxt('s5n',ru(st.N)+' Н');setTxt('s5ftr',ru(st.ftr,1)+' Н');
+    setTxt('s5status',moving?`Едет! v = ${ru(st.v,1)} м/с · a = ${ru(st.a,1)} м/с²`:`Стоит: тяга ${ru(s.p.F)} Н ≤ трения ${ru(st.ftr,1)} Н`);}
+});
+bindSeg('s5surf',v=>{sim5.p.surf=v;});
+bindRange('s5force','s5forceVal',v=>ru(v)+' Н',v=>{sim5.p.F=v;});
+bindRange('s5mass','s5massVal',v=>ru(v)+' кг',v=>{sim5.p.m=v;});
+bindCheck('s5wax',v=>{sim5.p.wax=v;if(v)SFX.play('pop');});
+bindCheck('s5vec',v=>{sim5.p.vec=v;});
+bindBtn('s5reset',()=>{setRange('s5force',120);setRange('s5mass',60);
+  const wx=$('#s5wax');wx.checked=false;sim5.p.wax=false;const vc=$('#s5vec');vc.checked=true;sim5.p.vec=true;
+  $('#s5surf button[data-v=ice]').click();sim5.st.x=110;sim5.st.v=0;});
+
+/* ================= СИМ 6: ДАВЛЕНИЕ ================= */
+const FOOT={ski:{n:'Лыжи',S:.3},shoes:{n:'Снегоступы',S:.12},valenki:{n:'Валенки',S:.04},one:{n:'Одна нога',S:.02}};
+const sim6=makeSim($('#sim6'),{
+  init(s){s.p={foot:'ski',m:60};Object.assign(s.st,{depth:0,stomp:0,puff:[],pr:0,F:0});},
+  resize(s){s.stars=makeStars(s.w,s.h,26);},
+  update(s,dt){const st=s.st,p=s.p;st.F=p.m*10;st.pr=st.F/FOOT[p.foot].S;
+    st.stomp=Math.max(0,st.stomp-dt*2.2);
+    const target=Math.min(86,st.pr/3000*13)+st.stomp*22;
+    st.depth=lerp(st.depth,target,Math.min(1,dt*3));
+    st.puff=st.puff.filter(q=>q.life>0);
+    for(const q of st.puff){q.life-=dt;q.vy+=260*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;}},
+  draw(s,c,t){const w=s.w,h=s.h,st=s.st,p=s.p,sy=h*.56,fx2=w*.42;
+    const g=c.createLinearGradient(0,0,0,sy);g.addColorStop(0,'#0a0f2e');g.addColorStop(1,'#1a2150');c.fillStyle=g;c.fillRect(0,0,w,sy+4);
+    starsDraw(c,s.stars,t);
+    c.fillStyle='#ffe9b0';c.beginPath();c.arc(w*.14,40,14,0,TAU);c.fill();
+    const dw=p.foot==='ski'?95:p.foot==='shoes'?60:38,d=st.depth;
+    const sg=c.createLinearGradient(0,sy,0,h);sg.addColorStop(0,'#f4f8ff');sg.addColorStop(1,'#c9d9f5');
+    c.fillStyle=sg;c.beginPath();c.moveTo(0,sy);c.lineTo(fx2-dw,sy);
+    c.quadraticCurveTo(fx2-dw*.4,sy+d,fx2,sy+d);c.quadraticCurveTo(fx2+dw*.4,sy+d,fx2+dw,sy);
+    c.lineTo(w,sy);c.lineTo(w,h);c.lineTo(0,h);c.closePath();c.fill();
+    c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<14;i++){const px=(i*97)%w,py=sy+14+(i*37)%(h-sy-20);
+      if(Math.abs(px-fx2)>dw||py>sy+d+8){c.globalAlpha=.4+.5*Math.abs(Math.sin(t*2+i));c.beginPath();c.arc(px,py,1.4,0,TAU);c.fill();}}c.globalAlpha=1;
+    const fy=sy+d-2;
+    if(p.foot==='ski'){c.fillStyle='#ffc857';rr(c,fx2-62,fy-4,124,7,3);c.fill();
+      c.fillStyle='rgba(255,200,87,.55)';rr(c,fx2-56,fy-8,112,5,2);c.fill();
+      c.strokeStyle='#c77b2a';c.lineWidth=1.4;c.beginPath();c.moveTo(fx2-62,fy-1);c.quadraticCurveTo(fx2-70,fy-8,fx2-66,fy-12);c.stroke();}
+    else if(p.foot==='shoes'){c.strokeStyle='#3ef2b0';c.lineWidth=3;
+      for(const off of[-14,14]){c.beginPath();c.ellipse(fx2+off,fy-2,26,8,0,0,TAU);c.stroke();
+        c.lineWidth=1.2;c.beginPath();c.moveTo(fx2+off-20,fy-2);c.lineTo(fx2+off+20,fy-2);c.moveTo(fx2+off,fy-9);c.lineTo(fx2+off,fy+5);c.stroke();c.lineWidth=3;}}
+    drawDM(c,fx2,fy-(p.foot==='ski'?4:p.foot==='shoes'?3:0),.92,p.foot==='one'?'one':'stand',t);
+    for(const q of st.puff){c.globalAlpha=q.life*1.4;c.fillStyle='#f4f8ff';c.beginPath();c.arc(q.x,q.y,q.r,0,TAU);c.fill();}c.globalAlpha=1;
+    const gx=w-58,gt=44,gh=h-116,maxP=30000;
+    c.fillStyle='#0a0f2a';rr(c,gx-9,gt,18,gh,9);c.fill();c.strokeStyle='rgba(125,216,255,.35)';c.lineWidth=1.5;rr(c,gx-9,gt,18,gh,9);c.stroke();
+    const frac=clamp(st.pr/maxP,0,1),fh=frac*gh;
+    const fg=c.createLinearGradient(0,gt+gh,0,gt);fg.addColorStop(0,'#3ef2b0');fg.addColorStop(.35,'#ffc857');fg.addColorStop(1,'#ff5a7a');
+    c.save();rr(c,gx-6,gt+gh-fh,12,fh,5);c.clip();c.fillStyle=fg;c.fillRect(gx-9,gt,18,gh);c.restore();
+    const thY=gt+gh-(3000/maxP)*gh;
+    c.strokeStyle='#ff5a7a';c.setLineDash([4,3]);c.lineWidth=1.5;c.beginPath();c.moveTo(gx-16,thY);c.lineTo(gx+16,thY);c.stroke();c.setLineDash([]);
+    drawText(c,'наст',gx-20,thY-7,9,'#ff5a7a','right');drawText(c,'3 кПа',gx-20,thY+5,9,'#ff5a7a','right',true);
+    drawText(c,ru(st.pr/1000,1)+' кПа',gx,gt-14,12,'#ffc857','center',true,true);
+    drawText(c,'S = '+ru(FOOT[p.foot].S,2)+' м²',16,h-16,12,'#9fb0d8','left',true);
+    if(st.stomp>.4)drawText(c,'Динамическая нагрузка!',fx2,sy-70,12,'#ffc857','center',true,true);},
+  ui(s){const st=s.st,ok=st.pr<=3000;
+    setTxt('s6f',ru(st.F)+' Н');setTxt('s6p',ru(st.pr)+' Па · '+ru(st.pr/1000,1)+' кПа');
+    setTxt('s6verdict',ok?'⛷ Наст держит!':'😱 Проваливается!');
+    const wr=$('#s6vWrap');wr.classList.toggle('ok',ok);wr.classList.toggle('bad',!ok);}
+});
+bindSeg('s6foot',v=>{sim6.p.foot=v;});
+bindRange('s6mass','s6massVal',v=>ru(v)+' кг',v=>{sim6.p.m=v;});
+bindBtn('s6stomp',()=>{const s=sim6,st=s.st;st.stomp=1;SFX.play('thud');
+  const fx2=s.w*.42,sy=s.h*.56+st.depth;
+  for(let i=0;i<16;i++)st.puff.push({x:fx2+rnd(-40,40),y:sy,vx:rnd(-90,90),vy:rnd(-160,-40),r:rnd(2,4.5),life:rnd(.4,.8)});});
+bindBtn('s6reset',()=>{setRange('s6mass',60);$('#s6foot button[data-v=ski]').click();});
+
+/* ================= СИМ 7: ПАСКАЛЬ ================= */
+const LIQ7={water:{n:'Вода',rho:1000,c:'#5ab8ff'},oil:{n:'Масло',rho:900,c:'#ffc857'},syrup:{n:'Сироп',rho:1300,c:'#ff5ad1'}};
+const sim7=makeSim($('#sim7'),{
+  init(s){s.p={liq:'water',h:1.5,arr:true};
+    Object.assign(s.st,{press:0,pulse:0,bubbles:[],fish:{x:.4,dir:1},pr:0});},
+  update(s,dt,t){const st=s.st,L=LIQ7[s.p.liq];
+    st.press=Math.max(0,st.press-dt*3);st.pulse=Math.max(0,st.pulse-dt*.8);
+    st.pr=L.rho*10*s.p.h;
+    if(Math.random()<dt*1.4)st.bubbles.push({x:rnd(.15,.85),y:1,r:rnd(2,4),v:rnd(.12,.25)});
+    st.bubbles=st.bubbles.filter(b=>b.y>0);
+    for(const b of st.bubbles)b.y-=b.v*dt;
+    st.fish.x+=st.fish.dir*dt*.07;
+    if(st.fish.x>.85)st.fish.dir=-1;if(st.fish.x<.15)st.fish.dir=1;},
+  draw(s,c,t){const w=s.w,h=s.h,st=s.st,L=LIQ7[s.p.liq];
+    const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#101736');g.addColorStop(1,'#0c1128');c.fillStyle=g;c.fillRect(0,0,w,h);
+    const tx=30,tw=w-166,ty=32,tb=h-28,ly=ty+26;
+    const lg=c.createLinearGradient(0,ly,0,tb);lg.addColorStop(0,L.c+'cc');lg.addColorStop(1,L.c+'55');
+    c.fillStyle=lg;rr(c,tx,ly,tw,tb-ly,8);c.fill();
+    c.strokeStyle='rgba(238,244,255,.5)';c.lineWidth=2;c.beginPath();
+    for(let x=tx;x<=tx+tw;x+=6){const y=ly+Math.sin(x*.06+t*3)*1.6;x===tx?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
+    c.strokeStyle='rgba(125,216,255,.5)';c.lineWidth=2.5;rr(c,tx-4,ty-8,tw+8,tb-ty+12,12);c.stroke();
+    const pressY=st.press*12;
+    c.fillStyle='#ffc857';rr(c,tx+12,ly-18+pressY,tw-24,12,4);c.fill();
+    c.strokeStyle='#ffc857';c.lineWidth=4;c.beginPath();c.moveTo(tx+tw/2,ly-18+pressY);c.lineTo(tx+tw/2,ty-14);c.stroke();
+    c.fillStyle='#ffe9b0';c.beginPath();c.arc(tx+tw/2,ty-16,6,0,TAU);c.fill();
+    const usable=tb-ly-46,ballY=ly+16+s.p.h/3*usable,bx=tx+tw/2;
+    c.strokeStyle='rgba(159,176,216,.6)';c.lineWidth=1.4;c.beginPath();c.moveTo(bx,ly-6+pressY);c.lineTo(bx,ballY-15);c.stroke();
+    const bg2=c.createRadialGradient(bx-5,ballY-5,3,bx,ballY,15);bg2.addColorStop(0,'#ffe9b0');bg2.addColorStop(1,'#c77b2a');
+    c.fillStyle=bg2;c.beginPath();c.arc(bx,ballY,15,0,TAU);c.fill();
+    c.fillStyle='#7dd8ff';c.beginPath();c.arc(bx,ballY,6,0,TAU);c.fill();
+    c.strokeStyle='#8a5a1b';c.lineWidth=1.4;c.beginPath();c.arc(bx,ballY,6,0,TAU);c.stroke();
+    if(s.p.arr){const boost=st.pulse*12;
+      for(let d=.5;d<=2.5;d+=.5){const y=ly+16+d/3*usable;if(y>tb-8)continue;
+        const len=6+(L.rho*10*d)/40000*34+boost;
+        arrow(c,tx+3,y,tx+3+len,y,'#eef4ff',2.5);
+        arrow(c,tx+tw-3,y,tx+tw-3-len,y,'#eef4ff',2.5);}
+      for(let i=0;i<3;i++){const x=tx+tw*(.25+i*.25),len=8+st.pr/40000*30+boost;
+        arrow(c,x,tb-4-len,x,tb-4,'#eef4ff',2.5);}}
+    const fishX=tx+tw*st.fish.x,fishY=ly+usable*.55+Math.sin(t*2)*8;
+    c.save();c.translate(fishX,fishY);c.scale(st.fish.dir,1);
+    c.fillStyle='#ff9f45';c.beginPath();c.ellipse(0,0,10,5,0,0,TAU);c.fill();
+    c.beginPath();c.moveTo(-9,0);c.lineTo(-15,-5);c.lineTo(-15,5);c.closePath();c.fill();
+    c.fillStyle='#232a52';c.beginPath();c.arc(5,-1,1.3,0,TAU);c.fill();c.restore();
+    c.strokeStyle='rgba(238,244,255,.6)';c.lineWidth=1.2;
+    for(const b of st.bubbles){c.beginPath();c.arc(tx+tw*b.x,ly+(tb-ly)*b.y,b.r,0,TAU);c.stroke();}
+    const gx=w-76,gy2=h*.42,R=40;
+    c.fillStyle='#0a0f2a';c.beginPath();c.arc(gx,gy2,R,0,TAU);c.fill();
+    c.strokeStyle='rgba(125,216,255,.4)';c.lineWidth=2;c.beginPath();c.arc(gx,gy2,R,0,TAU);c.stroke();
+    for(let v=0;v<=40;v+=10){const a=(135+v/40*270)*Math.PI/180;
+      c.strokeStyle='#9fb0d8';c.lineWidth=v%20===0?2:1;
+      c.beginPath();c.moveTo(gx+Math.cos(a)*(R-4),gy2+Math.sin(a)*(R-4));c.lineTo(gx+Math.cos(a)*(R-11),gy2+Math.sin(a)*(R-11));c.stroke();
+      if(v%20===0)drawText(c,String(v),gx+Math.cos(a)*(R-19),gy2+Math.sin(a)*(R-19),8,'#9fb0d8','center',true);}
+    const prD=st.pr+st.pulse*2000,na=(135+clamp(prD/40000,0,1)*270)*Math.PI/180;
+    c.strokeStyle='#ffc857';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(gx,gy2);c.lineTo(gx+Math.cos(na)*(R-13),gy2+Math.sin(na)*(R-13));c.stroke();
+    c.fillStyle='#ffc857';c.beginPath();c.arc(gx,gy2,4,0,TAU);c.fill();
+    drawText(c,ru(st.pr/1000,1)+' кПа',gx,gy2+R+16,12,'#ffc857','center',true,true);
+    drawText(c,'манометр',gx,gy2+R+31,9,'#9fb0d8','center');
+    drawText(c,L.n+' · ρ = '+ru(L.rho)+' кг/м³',tx,16,12,'#eef4ff','left',true,true);
+    drawText(c,'h = '+ru(s.p.h,1)+' м',tx+tw+14,ballY,11,'#7dd8ff','left',true);
+    if(st.pulse>.15){c.globalAlpha=Math.min(1,st.pulse*1.4);
+      drawText(c,'+Δp передаётся во все стороны одинаково!',tx+tw/2,ty+8,11,'#ffc857','center',true,true);c.globalAlpha=1;}},
+  ui(s){const L=LIQ7[s.p.liq];setTxt('s7rho',ru(L.rho)+' кг/м³');
+    setTxt('s7p',ru(s.st.pr)+' Па ≈ '+ru(s.st.pr/1000,1)+' кПа');}
+});
+bindSeg('s7liq',v=>{sim7.p.liq=v;});
+bindRange('s7depth','s7depthVal',v=>ru(v,1)+' м',v=>{sim7.p.h=v;});
+bindCheck('s7arr',v=>{sim7.p.arr=v;});
+bindBtn('s7press',()=>{const st=sim7.st;st.press=1;st.pulse=1;SFX.play('pop');
+  for(let i=0;i<8;i++)st.bubbles.push({x:rnd(.15,.85),y:rnd(.6,.95),r:rnd(2,4),v:rnd(.15,.3)});});
+bindBtn('s7reset',()=>{setRange('s7depth',1.5);$('#s7liq button[data-v=water]').click();
+  const a=$('#s7arr');a.checked=true;sim7.p.arr=true;});
+
+/* ================= СИМ 8: АРХИМЕД ================= */
+const OBJ8={ice:{n:'Льдинка',rho:900,shape:'cube',c:'#bfe9ff'},cork:{n:'Пробка',rho:240,shape:'cyl',c:'#d9b38c'},
+  pine:{n:'Дерево',rho:400,shape:'ball',c:'#d9a441'},glass:{n:'Стекло',rho:2500,shape:'ball',c:'#9d8bff'},steel:{n:'Сталь',rho:7800,shape:'ball',c:'#aab6cf'}};
+const LIQ8={water:{n:'Вода',rho:1000,c:'#5ab8ff'},kerosene:{n:'Керосин',rho:800,c:'#ffd98a'},salt:{n:'Солёная вода',rho:1200,c:'#4de3c9'}};
+function drop8(s){const st=s.st;st.y=s.h*.2;st.v=0;st.settled=false;st.splash=false;st.wave=0;st.bob=0;st.parts=[];}
+const sim8=makeSim($('#sim8'),{
+  init(s){s.p={obj:'ice',liq:'water',V:2,arr:true};
+    Object.assign(s.st,{y:60,v:0,settled:false,splash:false,wave:0,bob:0,parts:[],W:0,B:0,f:0});drop8(s);},
+  geom(s){const tx=28,tw=s.w-56,ty=26,tb=s.h-24,ly=ty+34;return{tx,tw,ty,tb,ly,cx:tx+tw/2,size:22+s.p.V*7};},
+  update(s,dt,t){const st=s.st,p=s.p,O=OBJ8[p.obj],L=LIQ8[p.liq],G=this.geom(s);
+    const m=O.rho*p.V/1000;st.W=m*10;
+    const prevB=st.y+G.size/2;
+    if(!st.settled){
+      st.f=clamp((st.y+G.size/2-G.ly)/G.size,0,1);
+      st.B=L.rho*10*(p.V/1000)*st.f;
+      const a=(st.W-st.B)/m*16;
+      st.v+=a*dt;if(st.f>0)st.v*=Math.max(0,1-3.2*dt);
+      st.y+=st.v*dt;
+      if(!st.splash&&prevB<G.ly&&st.y+G.size/2>=G.ly){st.splash=true;st.wave=7;SFX.play('splash');
+        for(let i=0;i<14;i++)st.parts.push({x:G.cx+rnd(-G.size/2,G.size/2),y:G.ly,vx:rnd(-80,80),vy:rnd(-170,-50),r:rnd(1.6,3.4),life:rnd(.4,.8),col:L.c});}
+      if(st.y+G.size/2>=G.tb-4){st.y=G.tb-4-G.size/2;st.v=0;st.settled=true;SFX.play('thud');
+        for(let i=0;i<8;i++)st.parts.push({x:G.cx+rnd(-G.size,G.size),y:G.tb-6,vx:rnd(-30,30),vy:rnd(-40,-10),r:rnd(1.5,3),life:.6,col:'#9fb0d8'});}
+      if(O.rho<L.rho){const eqY=G.ly+G.size*(O.rho/L.rho-.5);
+        if(st.splash&&Math.abs(st.y-eqY)<3&&Math.abs(st.v)<5){st.settled=true;st.bob=0;}}
+    }else if(O.rho<L.rho){st.bob+=dt;const eqY=G.ly+G.size*(O.rho/L.rho-.5);
+      st.y=eqY+Math.sin(st.bob*2.2)*2.4;}
+    st.f=clamp((st.y+G.size/2-G.ly)/G.size,0,1);
+    st.B=L.rho*10*(p.V/1000)*st.f;
+    st.wave=Math.max(0,st.wave-dt*4);
+    st.parts=st.parts.filter(q=>q.life>0);
+    for(const q of st.parts){q.life-=dt;q.vy+=300*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;}},
+  draw(s,c,t){const w=s.w,h=s.h,st=s.st,p=s.p,O=OBJ8[p.obj],L=LIQ8[p.liq],G=this.geom(s);
+    const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#101736');g.addColorStop(1,'#0c1128');c.fillStyle=g;c.fillRect(0,0,w,h);
+    const lg=c.createLinearGradient(0,G.ly,0,G.tb);lg.addColorStop(0,L.c+'bb');lg.addColorStop(1,L.c+'50');
+    c.fillStyle=lg;rr(c,G.tx,G.ly,G.tw,G.tb-G.ly,8);c.fill();
+    c.strokeStyle='rgba(238,244,255,.55)';c.lineWidth=2;c.beginPath();
+    for(let x=G.tx;x<=G.tx+G.tw;x+=5){const y=G.ly+Math.sin(x*.05+t*3)*(1.2+st.wave);x===G.tx?c.moveTo(x,y):c.lineTo(x,y);}c.stroke();
+    c.strokeStyle='rgba(125,216,255,.5)';c.lineWidth=2.5;rr(c,G.tx-4,G.ty-6,G.tw+8,G.tb-G.ty+10,12);c.stroke();
+    const x=G.cx,y=st.y,sz=G.size;
+    if(O.shape==='cube'){c.fillStyle='rgba(191,233,255,.85)';rr(c,x-sz/2,y-sz/2,sz,sz,6);c.fill();
+      c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.6;rr(c,x-sz/2,y-sz/2,sz,sz,6);c.stroke();
+      c.strokeStyle='rgba(125,180,230,.6)';c.beginPath();c.moveTo(x-sz*.3,y-sz*.2);c.lineTo(x+sz*.1,y+sz*.15);c.lineTo(x+sz*.3,y-sz*.1);c.stroke();}
+    else if(O.shape==='cyl'){c.fillStyle=O.c;rr(c,x-sz*.4,y-sz/2,sz*.8,sz,7);c.fill();
+      c.strokeStyle='rgba(120,80,40,.5)';c.lineWidth=1.4;
+      for(let i=1;i<4;i++){const yy=y-sz/2+i*sz/4;c.beginPath();c.moveTo(x-sz*.4,yy);c.lineTo(x+sz*.4,yy);c.stroke();}}
+    else{const bg2=c.createRadialGradient(x-sz*.2,y-sz*.2,sz*.1,x,y,sz/2);bg2.addColorStop(0,'#ffffffcc');bg2.addColorStop(.35,O.c);bg2.addColorStop(1,'#00000066');
+      c.fillStyle=O.c;c.beginPath();c.arc(x,y,sz/2,0,TAU);c.fill();
+      c.fillStyle=bg2;c.beginPath();c.arc(x,y,sz/2,0,TAU);c.fill();
+      if(p.obj==='steel'){c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.beginPath();c.arc(x,y,sz*.32,Math.PI*1.1,Math.PI*1.6);c.stroke();}}
+    if(p.arr){const wl=Math.min(80,st.W*1.2+8),bl=Math.min(80,st.B*1.2+8);
+      arrow(c,x,y,x,Math.min(h-10,y+wl),'#ff5a7a',4);drawText(c,'Fтяж '+ru(st.W,1)+' Н',x+sz/2+8,Math.min(h-10,y+wl),10,'#ff5a7a');
+      if(st.B>.3){arrow(c,x,y,x,Math.max(12,y-bl),'#7dd8ff',4);drawText(c,'FA '+ru(st.B,1)+' Н',x-sz/2-8,Math.max(16,y-bl),10,'#7dd8ff','right');}}
+    for(const q of st.parts){c.globalAlpha=q.life*1.5;c.fillStyle=q.col;c.beginPath();c.arc(q.x,q.y,q.r,0,TAU);c.fill();}c.globalAlpha=1;
+    drawText(c,L.n+' · ρ = '+ru(L.rho)+' кг/м³',G.tx,14,12,'#eef4ff','left',true,true);
+    drawText(c,O.n+' · ρ = '+ru(O.rho)+' кг/м³ · V = '+ru(p.V,1)+' л',G.tx+G.tw,14,11,O.c,'right',true);
+    if(p.obj==='ice'&&p.liq==='kerosene')drawText(c,'Лёд плотнее керосина — тонет!',w/2,h-10,11,'#ffc857','center',true,true);
+    if(p.obj==='cork'&&p.liq==='kerosene')drawText(c,'Пробка легче даже керосина!',w/2,h-10,11,'#3ef2b0','center',true,true);},
+  ui(s){const st=s.st,O=OBJ8[s.p.obj],L=LIQ8[s.p.liq];
+    setTxt('s8w',ru(st.W,1)+' Н');setTxt('s8fa',ru(st.B,1)+' Н');
+    const floats=O.rho<L.rho;
+    setTxt('s8verdict',floats?`⚖ Плавает · под водой ${ru(st.f*100)}%`:'⬇ Тонет');}
+});
+$('#s8obj').addEventListener('change',e=>{sim8.p.obj=e.target.value;drop8(sim8);});
+bindSeg('s8liq',v=>{sim8.p.liq=v;drop8(sim8);});
+bindRange('s8vol','s8volVal',v=>ru(v,1)+' л',v=>{sim8.p.V=v;drop8(sim8);});
+bindCheck('s8arr',v=>{sim8.p.arr=v;});
+bindBtn('s8drop',()=>drop8(sim8));
+bindBtn('s8reset',()=>{$('#s8obj').value='ice';sim8.p.obj='ice';setRange('s8vol',2);
+  $('#s8liq button[data-v=water]').click();const a=$('#s8arr');a.checked=true;sim8.p.arr=true;drop8(sim8);});
+
+/* ================= ГЛАВНЫЙ ЦИКЛ (защищённый) ================= */
+let last=performance.now();
+function frame(now){requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+  try{bgStep(dt,t);}catch(e){}
+  for(const s of sims){if(!s.active)continue;
+    try{s.step(dt,t);}catch(e){s.active=false;console.error('Лаборатория временно отключена:',e);}}
+  try{fx.step(dt);}catch(e){}}
+requestAnimationFrame(frame);
+
+/* стартовый рендер */
+renderProgress();
+</script>
+</body>
+</html>
